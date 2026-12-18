@@ -429,7 +429,7 @@ const safe = (name, fn) => { try { fn(); } catch (e) { console.error(name, e); }
 const vis = new Map();
 const io = new IntersectionObserver(es => es.forEach(e => vis.set(e.target, e.isIntersecting)), { rootMargin: '100px' });
 function loop(el, fn) { io.observe(el); let last = 0; const f = t => { if (vis.get(el) !== false && document.visibilityState === 'visible') fn(t, Math.min(50, t - (last || t))); last = t; requestAnimationFrame(f); }; requestAnimationFrame(f); }
-function fit(cv, h, free) { const r = devicePixelRatio || 1, w = cv.clientWidth; const H = h || +cv.getAttribute('height'); if (!free) cv.style.height = H + 'px'; if (cv.width !== Math.round(w * r) || cv.height !== Math.round(H * r)) { cv.width = Math.round(w * r); cv.height = Math.round(H * r); } const c = cv.getContext('2d'); c.setTransform(r, 0, 0, r, 0, 0); return { c, w, h: H }; }
+function fit(cv, h, free) { const r = devicePixelRatio || 1, w = cv.clientWidth; if (!cv.dataset.h) cv.dataset.h = cv.getAttribute('height') || 150; const H = h || +cv.dataset.h; if (!free) cv.style.height = H + 'px'; if (cv.width !== Math.round(w * r) || cv.height !== Math.round(H * r)) { cv.width = Math.round(w * r); cv.height = Math.round(H * r); } const c = cv.getContext('2d'); c.setTransform(r, 0, 0, r, 0, 0); return { c, w, h: H }; }
 function rng(seed) { let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
 function gauss(r) { return Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(2 * Math.PI * r()); }
 
