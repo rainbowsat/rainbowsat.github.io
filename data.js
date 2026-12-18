@@ -64,9 +64,18 @@ window.PAPER = {
       { n: "MW-LA\u22c6 + cap", v: [[-22.3, 14.8], [-29.7, 13.6], [-25.8, 8.7]] }
     ]
   },
+  // Fig. 4b: delay change vs. JPTA-MW_D [%] over the map latency D, 1.2 Gb/s. [D, mean, 95% half-width]
+  fig4b: {
+    series: [
+      { n: "R6 (LLM), h = D", c: "#ff6a3d", w: 3.2, v: [[1, 11.24, 5.76], [2, 12.43, 7.66], [4, 6.26, 10.25], [8, -17.42, 11.49], [16, -28.42, 12.85], [32, -30.12, 12.98]] },
+      { n: "MW-LA\u22c6, h = 4", c: "#5cc8ff", w: 2, v: [[1, 31.08], [2, 24.73], [4, 6.26], [8, -22.28], [16, -31.03], [32, -27.1]] },
+      { n: "h = D/2", c: "#3be3a0", w: 2, d: "6 4", v: [[1, 5.86], [2, 5.27], [4, -1.87], [8, -22.28], [16, -33.23], [32, -37.9]] },
+      { n: "MW-FQ", c: "#c58cff", w: 1.8, d: "2 4", v: [[1, 4.38], [2, 7.63], [4, 7.78], [8, -11.34], [16, -23.86], [32, -23.57]] }
+    ]
+  },
   hardware: [
     { v: "\u2264 3%", l: "loss of lines and range-limited maps with a 16-ns TTD range, 50-ps steps, 4-bit phases and 1-dB loss" },
-    { v: "\u2153", l: "loss of the static line, which wraps around the torus and needs long delays" },
+    { v: "\u221278%", l: "throughput of the static line at a 4-ns TTD range, because it wraps around the torus. Adaptive lines and maps keep theirs down to the 9.4-ns bound (Fig. 3d)" },
     { v: "\u2264 2.4%", l: "loss from a residual Doppler offset with a standard deviation of 5% of the subcarrier spacing" }
   ],
   bibtex:

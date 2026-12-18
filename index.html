@@ -13,6 +13,7 @@
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:64px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.08;margin:0 0 .4em;font-weight:700}
 h1{font-size:clamp(32px,4.6vw,54px);letter-spacing:-.02em}
@@ -342,18 +343,23 @@ footer .wrap{display:grid;gap:10px}
   <span class="kick">The results</span><h2>Adapting the mapping, not the rainbow alone, creates the gain</h2>
   <p class="lead" id="resLead">Throughput without a runtime limit. Static rainbow barely beats beam hopping, while the rules designed by the LLM nearly match a tuned optimizer.</p>
   <div class="seg" role="tablist" aria-label="Result panels" style="margin-top:18px">
-    <button id="tLoad" class="on" role="tab">vs. offered load</button><button id="tK" role="tab">vs. number of users</button><button id="tShape" role="tab">vs. hotspot share</button>
+    <button id="tLoad" class="on" role="tab">vs. offered load</button><button id="tK" role="tab">vs. number of users</button><button id="tShape" role="tab">vs. hotspot share</button><button id="tTTD" role="tab">vs. TTD range</button>
   </div>
   <div class="lg" id="legend"></div>
   <div class="stage chart" id="chartBox"><svg id="chart" height="400" aria-label="Throughput chart"></svg><div class="tip" id="tip"></div></div>
   <p class="note" id="chartNote"></p>
 
   <div style="margin-top:48px">
-    <span class="tag">Fig. 4</span><h3 style="margin:10px 0 6px">Delay at equal computation, under map latency</h3>
+    <span class="tag">Fig. 4a</span><h3 style="margin:10px 0 6px">Delay at equal computation, under map latency</h3>
     <p>Every map-based scheme now gets one 96-user synthesis every 8 slots, applied 8 slots later. Each scheme runs paired with JPTA-MW₈, a backlog-weighted map, on the same fresh seeds. The prediction rule <b>LLM-RT-P</b> cuts the delay by 10 to 17%, a clear win at 1.0 and 1.2 Gb/s. The tuned look-ahead heuristic MW-LA⋆ cuts it further, because its shorter horizon accounts for the old map that still serves part of the backlog. With the per-user cap, MW-LA⋆ is the best controller found here.</p>
     <div class="seg" id="f4seg" style="margin:14px 0 10px"><button data-l="-1" class="on">All loads</button><button data-l="0">1.0 Gb/s</button><button data-l="1">1.2 Gb/s</button><button data-l="2">1.4 Gb/s</button></div>
     <div class="stage chart" style="position:relative"><svg id="f4" viewBox="0 0 900 380" style="width:100%;display:block" role="img" aria-label="Forest plot of delay change against JPTA-MW8 with 95% confidence intervals"></svg><div class="tip" id="f4tip"></div></div>
     <p class="note">Delay change against JPTA-MW₈ at equal computation, mean and 95% confidence interval over the stable fresh seeds (10, 10 and 7 at 1.0, 1.2 and 1.4 Gb/s). Filled markers: the interval excludes zero. Left of zero is less delay.</p>
+    <div style="margin-top:36px"><span class="tag">Fig. 4b</span><h3 style="margin:10px 0 6px">Prediction pays off once the map is stale</h3>
+    <p>Here a synthesis that takes D slots is requested every D slots and applied D slots later, so the computation is equal at every D. With a fresh map, the backlog is the best weight and predicted arrivals only add noise. Once the map is late by 8 slots or more, the expected arrivals catch bursts that a backlog-weighted map misses. The LLM's rule R6 looks ahead by h = D. It found the right idea without a parameter search, but not the best constant, since a shorter horizon h = D/2 does better at long latencies.</p>
+    <div class="legend" id="f4bLeg" style="margin:12px 0 8px"></div>
+    <div class="stage chart" style="position:relative"><svg id="f4b" viewBox="0 0 900 360" style="width:100%;display:block" role="img" aria-label="Delay change against JPTA-MW_D versus the map latency D"></svg><div class="tip" id="f4btip"></div></div>
+    <p class="note">Delay change against JPTA-MW<sub>D</sub> vs. the map latency D at 1.2 Gb/s, mean over the stable fresh seeds (10, and 6 at D = 32). Band: 95% confidence interval of R6. Below zero is less delay. Data of the letter, Fig. 4b.</p></div>
   </div>
 
   <div class="two" style="margin-top:48px;align-items:start">
@@ -923,10 +929,11 @@ safe('results', () => {
   const tabs = {
     load: { arrow: true, x: 'Offered load [Gb/s]', lead: 'Throughput without a runtime limit, K = 120. A static rainbow barely exceeds beam hopping under hotspot traffic, while the rules designed by the LLM reach 1.7\u00d7 beam hopping and nearly match the tuned optimizer JPTA-MW.', note: 'Mean over 5 test seeds. The load is nominal. LLM-lines performs like Search-RBF with 14\u00d7 fewer evaluations, and an exact line wins in only 4% to 36% of the slots. The gap to Ideal is the price of a single RF chain. Data of the letter, Fig. 3a.', get: s => (F.load[s] || []).map(r => [r[0], r[1]]) },
     K: { arrow: true, band: true, x: 'Number of users K', lead: 'More terminals, more pooled power. Adaptive rainbow schemes keep growing with K while beam hopping saturates.', note: '2.4 Gb/s load, 3 seeds, bands show \u00b11 std. dev. of JPTA-MW and LLM-RBF. Data of the letter, Fig. 3b.', get: s => (F.users[s] || []).map(r => [r[0], r[1], r[2]]) },
-    shape: { x: 'Share of users in hotspots', lead: 'Without hotspots a static line is enough. As traffic concentrates, it falls below beam hopping, and adaptation matters most.', note: '2.4 Gb/s load, design point 0.7. Data of the letter, Fig. 3c.', get: s => (F.shape[s] || []).map(r => [r[0], r[1]]) }
+    shape: { x: 'Share of users in hotspots', lead: 'Without hotspots a static line is enough. As traffic concentrates, it falls below beam hopping, and adaptation matters most.', note: '2.4 Gb/s load, design point 0.7. Data of the letter, Fig. 3c.', get: s => (F.shape[s] || []).map(r => [r[0], r[1]]) },
+    ttd: { log: true, bound: 9.4, x: 'TTD range [ns]', lead: 'Adaptive rainbow needs little true-time delay. Lines between users and maps synthesized within the range keep their throughput down to about the 9.4-ns bound of Corollary 1. The static line wraps around the torus and loses most of its throughput at short ranges.', note: '2.4 Gb/s load, 3 seeds. The rightmost point has no range limit. Dashed: bound of Corollary 1. Beam hopping and Ideal do not use the range. Data of the letter, Fig. 3d.', get: s => (F.ttd && F.ttd[s] || []).map(r => [r[0], r[1]]) }
   };
   let tab = 'load';
-  const tb = { load: $('tLoad'), K: $('tK'), shape: $('tShape') };
+  const tb = { load: $('tLoad'), K: $('tK'), shape: $('tShape'), ttd: $('tTTD') };
   Object.entries(tb).forEach(([k, b]) => b.addEventListener('click', () => { tab = k; kx = -1; Object.values(tb).forEach(x => x.classList.toggle('on', x === b)); morph = true; draw(); }));
   $('legend').innerHTML = Object.entries(ST).map(([s, [c, , d]]) => `<button data-s="${s}" aria-pressed="true"><i style="background:${c}"></i>${s}</button>`).join('');
   $('legend').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const s = b.dataset.s; off.has(s) ? off.delete(s) : off.add(s); b.classList.toggle('off', off.has(s)); b.setAttribute('aria-pressed', !off.has(s)); morph = true; draw(); });
@@ -935,15 +942,16 @@ safe('results', () => {
     const T = tabs[tab]; $('resLead').textContent = T.lead; $('chartNote').textContent = T.note;
     const w = svg.clientWidth, h = 400, L = 52, R = w - (w > 640 ? 104 : 16), Tp = 16, B = h - 46;
     const series = Object.keys(ST).map(s => [s, T.get(s)]).filter(([, d]) => d.length);
-    const xs = series.flatMap(([, d]) => d.map(p => p[0])); const xmin = Math.min(...xs), xmax = Math.max(...xs); const ymax = 2.6;
-    const X = v => L + (R - L) * (v - xmin) / (xmax - xmin || 1), Y = v => B - (B - Tp) * v / ymax;
+    const xs = series.flatMap(([, d]) => d.map(p => p[0])); const tx = v => T.log ? Math.log2(v) : v, xlab = v => T.log && v === xmax ? 'no limit' : v; const xmin = Math.min(...xs), xmax = Math.max(...xs); const ymax = 2.6;
+    const X = v => L + (R - L) * (tx(v) - tx(xmin)) / (tx(xmax) - tx(xmin) || 1), Y = v => B - (B - Tp) * v / ymax;
     const xt = [...new Set(xs)].sort((a, b) => a - b);
     let s = '';
     for (let v = 0; v <= 2.5; v += 0.5) s += `<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1a2542"/><text x="${L - 8}" y="${Y(v) + 4}" fill="#7d89aa" font-size="12" text-anchor="end">${v.toFixed(1)}</text>`;
-    xt.forEach(v => s += `<text x="${X(v)}" y="${B + 18}" fill="#7d89aa" font-size="12" text-anchor="middle">${v}</text>`);
+    xt.forEach(v => s += `<text x="${X(v)}" y="${B + 18}" fill="#7d89aa" font-size="12" text-anchor="middle">${xlab(v)}</text>`);
     s += `<text x="${(L + R) / 2}" y="${B + 38}" fill="#9aa7c6" font-size="13" text-anchor="middle">${T.x}</text>`;
     s += `<text x="14" y="${(Tp + B) / 2}" fill="#9aa7c6" font-size="13" text-anchor="middle" transform="rotate(-90 14 ${(Tp + B) / 2})">Throughput [Gb/s]</text>`;
     s += `<g clip-path="url(#clipR)">`;
+    if (T.bound) { const xd = X(T.bound); s += `<line x1="${xd}" x2="${xd}" y1="${Tp}" y2="${B}" stroke="#9aa7c6" stroke-dasharray="4 4"/><text x="${xd + 6}" y="${Tp + 12}" fill="#9aa7c6" font-size="12.5">9.4-ns bound</text>`; }
     if (tab === 'shape') { const xd = X(0.7); s += `<line x1="${xd}" x2="${xd}" y1="${Tp}" y2="${B}" stroke="#9aa7c6" stroke-dasharray="4 4"/><text x="${xd + 6}" y="${Tp + 12}" fill="#9aa7c6" font-size="12.5">design</text>`; }
     series.slice().reverse().forEach(([n, d]) => { if (off.has(n)) return; const [c, lw, da] = ST[n]; const pts = d.filter(p => p[1] != null).map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ');
       s += `<polyline class="ln" data-n="${n}" points="${pts}" fill="none" stroke="${c}" stroke-width="${lw}" stroke-dasharray="${da}" stroke-linejoin="round"/>`;
@@ -973,7 +981,7 @@ safe('results', () => {
     const show = ev => { const r = svg.getBoundingClientRect(); const mx = ev.clientX - r.left; let bx = xt[0]; xt.forEach(v => { if (Math.abs(X(v) - mx) < Math.abs(X(bx) - mx)) bx = v; });
       hv.setAttribute('x1', X(bx)); hv.setAttribute('x2', X(bx)); hv.setAttribute('opacity', 1);
       const rows = series.filter(([n]) => !off.has(n)).map(([n, d]) => [n, d.find(p => p[0] === bx)?.[1]]).filter(r => r[1] != null).sort((a, b) => b[1] - a[1]);
-      tip.innerHTML = `<b>${esc(T.x.split(' [')[0])}: ${bx}</b><br>` + rows.map(([n, v]) => `<span style="color:${ST[n][0]}">\u25cf</span> ${esc(n)} <b>${v.toFixed(2)}</b> Gb/s`).join('<br>');
+      tip.innerHTML = `<b>${esc(T.x.split(' [')[0])}: ${xlab(bx)}${T.log && bx !== xmax ? ' ns' : ''}</b><br>` + rows.map(([n, v]) => `<span style="color:${ST[n][0]}">\u25cf</span> ${esc(n)} <b>${v.toFixed(2)}</b> Gb/s`).join('<br>');
       tip.style.opacity = 1; tip.style.left = '0px'; const tw = tip.offsetWidth; const tx = Math.max(4, X(bx) + 14 + tw > w ? X(bx) - tw - 14 : X(bx) + 14); tip.style.left = tx + 'px'; tip.style.top = '20px'; };
     hit.addEventListener('pointermove', show); hit.addEventListener('pointerdown', show);
     hit.addEventListener('pointerleave', () => { tip.style.opacity = 0; hv.setAttribute('opacity', 0); });
@@ -993,11 +1001,12 @@ safe('results', () => {
 // ---------- Fig. 4 forest plot ----------
 safe('fig4', () => {
   const F = P.fig4, svg = $('f4'), tip = $('f4tip'); if (!F || !svg) return;
-  const W = 900, H = 380, L = 190, R = 30, T = 34, B = 46, x0 = F.range[0], x1 = F.range[1];
+  let W = 900, L = 190; const H = 380, R = 30, T = 34, B = 46, x0 = F.range[0], x1 = F.range[1];
   const X = v => L + (v - x0) / (x1 - x0) * (W - L - R);
   const cols = ['#7fb3ff', '#3d8bff', '#1f5fd6'], nS = F.schemes.length, rowH = (H - T - B) / nS;
   let sel = -1, shown = false;
   const draw = () => {
+    const nw = (svg.clientWidth || 900) < 600; W = nw ? 560 : 900; L = nw ? 128 : 190; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     let g = '';
     for (let v = x0; v <= x1; v += 10) g += `<line x1="${X(v)}" x2="${X(v)}" y1="${T - 8}" y2="${H - B}" stroke="${v === 0 ? '#9fb0d6' : '#1a2542'}" ${v === 0 ? 'stroke-dasharray="5 4"' : ''}/><text x="${X(v)}" y="${H - B + 20}" fill="#8a97b8" font-size="13" text-anchor="middle">${v > 0 ? '+' : ''}${v}%</text>`;
     g += `<text x="${(L + W - R) / 2}" y="${H - 6}" fill="#8a97b8" font-size="13" text-anchor="middle">Delay change against JPTA-MW₈</text>`;
@@ -1022,6 +1031,7 @@ safe('fig4', () => {
   draw();
   const io = new IntersectionObserver(es => { if (es[0].isIntersecting && !shown) { shown = true; draw(); io.disconnect(); } }, { threshold: 0.25 });
   if (RM) { shown = true; draw(); } else io.observe(svg);
+  let lw = svg.clientWidth; new ResizeObserver(() => { if (Math.abs(svg.clientWidth - lw) > 40) { lw = svg.clientWidth; draw(); } }).observe(svg.parentElement);
   const bs = [...$('f4seg').querySelectorAll('button')];
   bs.forEach(b => b.addEventListener('click', () => { bs.forEach(o => o.classList.toggle('on', o === b)); sel = +b.dataset.l; draw(); }));
   svg.addEventListener('mousemove', e => {
@@ -1031,6 +1041,49 @@ safe('fig4', () => {
     const r = svg.parentElement.getBoundingClientRect(); tip.style.left = (e.clientX - r.left + 14) + 'px'; tip.style.top = (e.clientY - r.top - 10) + 'px'; tip.style.opacity = 1;
   });
   svg.addEventListener('mouseleave', () => tip.style.opacity = 0);
+});
+
+
+// ---------- Fig. 4b latency sweep ----------
+safe('fig4b', () => {
+  const F = P.fig4b, svg = $('f4b'), tip = $('f4btip'); if (!F || !svg) return;
+  let W = 900; const H = 360, L = 70, R = 40, T = 20, B = 50, y0 = -50, y1 = 36;
+  const X = d => L + Math.log2(d) / 5 * (W - L - R), Y = v => T + (y1 - v) / (y1 - y0) * (H - T - B);
+  $('f4bLeg').innerHTML = F.series.map(s => `<span><i style="background:${s.c}"></i>${esc(s.n)}</span>`).join('');
+  let shown = RM;
+  const draw = () => {
+    W = (svg.clientWidth || 900) < 600 ? 520 : 900; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    let g = '';
+    for (let v = -40; v <= 20; v += 20) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v === 0 ? '#9fb0d6' : '#1a2542'}" ${v === 0 ? 'stroke-dasharray="5 4"' : ''}/><text x="${L - 10}" y="${Y(v) + 4.5}" fill="#8a97b8" font-size="13" text-anchor="end">${v > 0 ? '+' : ''}${v}%</text>`;
+    [1, 2, 4, 8, 16, 32].forEach(d => g += `<text x="${X(d)}" y="${H - B + 22}" fill="#8a97b8" font-size="13" text-anchor="middle">${d}</text>`);
+    g += `<text x="${(L + W - R) / 2}" y="${H - 8}" fill="#8a97b8" font-size="13" text-anchor="middle">Map latency D [slots]</text>`;
+    g += `<line x1="${X(8)}" x2="${X(8)}" y1="${T}" y2="${H - B}" stroke="#3d5287" stroke-dasharray="3 4"/><text x="${X(8) + 6}" y="${T + 14}" fill="#8a97b8" font-size="12.5">D = 8${W > 600 ? ', as in Fig. 4a' : ''}</text>`;
+    const r6 = F.series[0];
+    if (shown) {
+      const up = r6.v.map(p => `${X(p[0])},${Y(p[1] + p[2])}`), dn = r6.v.slice().reverse().map(p => `${X(p[0])},${Y(p[1] - p[2])}`);
+      g += `<polygon points="${up.concat(dn).join(' ')}" fill="${r6.c}" opacity=".14"/>`;
+      F.series.slice().reverse().forEach(s => {
+        const pts = s.v.map(p => `${X(p[0])},${Y(p[1])}`).join(' ');
+        g += `<polyline points="${pts}" fill="none" stroke="${s.c}" stroke-width="${s.w}" stroke-dasharray="${s.d || ''}" stroke-linejoin="round" ${s.d ? '' : `pathLength="1" style="stroke-dasharray:1 1;${RM ? '' : 'stroke-dashoffset:1;animation:f4bd 1.2s ease forwards'}"`}/>`;
+        s.v.forEach(p => g += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${s.w > 2.5 ? 4.5 : 3}" fill="${s.c}"/>`);
+      });
+    }
+    g += `<line id="f4bh" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="#5b6ea3" opacity="0"/><rect id="f4bhit" x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent" tabindex="0" aria-label="Values, use left and right arrow keys"/>`;
+    svg.innerHTML = g + '<style>@keyframes f4bd{to{stroke-dashoffset:0}}</style>';
+    const hit = svg.querySelector('#f4bhit'), hl = svg.querySelector('#f4bh');
+    const Ds = [1, 2, 4, 8, 16, 32]; let kx = 3;
+    const show = i => { const d = Ds[i]; hl.setAttribute('x1', X(d)); hl.setAttribute('x2', X(d)); hl.setAttribute('opacity', 1);
+      tip.innerHTML = `<b>D = ${d} slots</b><br>` + F.series.map(s => { const p = s.v.find(q => q[0] === d); return `<span style="color:${s.c}">\u25cf</span> ${esc(s.n)} <b>${p[1] > 0 ? '+' : ''}${p[1].toFixed(1)}%</b>${s === r6 ? ` \u00b1 ${p[2].toFixed(1)}` : ''}`; }).join('<br>');
+      const r = svg.getBoundingClientRect(), sc = r.width / W, px = X(d) * sc; tip.style.opacity = 1; tip.style.left = '0px'; const tw = tip.offsetWidth; tip.style.left = (px + 14 + tw > r.width ? px - tw - 14 : px + 14) + 'px'; tip.style.top = '16px'; };
+    const near = ev => { const r = svg.getBoundingClientRect(), mx = (ev.clientX - r.left) * W / r.width; let bi = 0; Ds.forEach((d, i) => { if (Math.abs(X(d) - mx) < Math.abs(X(Ds[bi]) - mx)) bi = i; }); kx = bi; show(bi); };
+    hit.addEventListener('pointermove', near); hit.addEventListener('pointerdown', near);
+    hit.addEventListener('pointerleave', () => { tip.style.opacity = 0; hl.setAttribute('opacity', 0); });
+    hit.addEventListener('keydown', ev => { if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return; ev.preventDefault(); kx = Math.max(0, Math.min(5, kx + (ev.key === 'ArrowRight' ? 1 : -1))); show(kx); });
+    hit.addEventListener('blur', () => { tip.style.opacity = 0; hl.setAttribute('opacity', 0); });
+  };
+  draw();
+  if (!shown) { const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { shown = true; draw(); io.disconnect(); } }, { threshold: 0.3 }); io.observe(svg); }
+  let lw = svg.clientWidth; new ResizeObserver(() => { if (Math.abs(svg.clientWidth - lw) > 40) { lw = svg.clientWidth; draw(); } }).observe(svg.parentElement);
 });
 
 // ---------- fresh instances ----------
@@ -1045,7 +1098,7 @@ safe('fresh', () => {
 safe('progress', () => { const pr = $('prog'); const up = () => { const h = document.documentElement; pr.style.width = (100 * h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) + '%'; }; addEventListener('scroll', up, { passive: true }); up(); });
 safe('countup', () => { if (RM) return; const bs = [...document.querySelectorAll('#kpis b')]; bs.forEach(b => { const t = b.textContent, m = t.match(/[\d.]+/); if (!m) return; const v = +m[0]; if (!v) return; const dec = (m[0].split('.')[1] || '').length, t0 = performance.now() + 300; const f = n => { const e = Math.max(0, Math.min(1, (n - t0) / 1100)), q = 1 - (1 - e) ** 3; b.textContent = t.replace(m[0], (v * q).toFixed(dec)); if (e < 1) requestAnimationFrame(f); else b.textContent = t; }; requestAnimationFrame(f); }); });
 safe('aria', () => { document.querySelectorAll('canvas[aria-label]').forEach(c => c.setAttribute('role', 'img')); ['lmTau', 'cpOwn'].forEach(i => { const e = $(i); if (e) e.parentElement.parentElement.setAttribute('aria-live', 'polite'); });
-  const tabs = ['tLoad', 'tK', 'tShape'].map($); const sync = () => tabs.forEach(t => t.setAttribute('aria-selected', t.classList.contains('on'))); tabs.forEach(t => t.addEventListener('click', () => setTimeout(sync))); sync();
+  const tabs = ['tLoad', 'tK', 'tShape', 'tTTD'].map($); const sync = () => tabs.forEach(t => t.setAttribute('aria-selected', t.classList.contains('on'))); tabs.forEach(t => t.addEventListener('click', () => setTimeout(sync))); sync();
   document.querySelectorAll('.seg').forEach(g => { if (g.getAttribute('role') === 'tablist') return; const bs = [...g.querySelectorAll('button')]; if (bs.length < 2) return; const sy = () => bs.forEach(b => b.setAttribute('aria-pressed', b.classList.contains('on'))); bs.forEach(b => b.addEventListener('click', () => setTimeout(sy))); sy(); }); });
 document.fonts && document.fonts.ready.then(() => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } }));
 }
