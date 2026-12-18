@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rainbow beamforming for LEO uplinks</title>
+<meta name="claude:search" content="An interactive research website for a letter on rainbow beamforming for wideband low-Earth-orbit satellite uplinks, with rules designed offline by a large language model. Visitors drag beam parameters to see beam squint and rainbow lines, compare beam hopping with a rainbow map, watch the offline design loop, and explore throughput results. It is a dark, space-themed scientific explainer with animated canvases and charts, like a project page for a paper.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#060a14;--bg2:#0b1222;--panel:#101a30;--line:#1f2b47;--ink:#edf1fb;--mut:#9aa7c6;--acc:#ff6a3d;--acc2:#5cc8ff;--ok:#7be0a8}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.08;margin:0 0 .4em;font-weight:700}
+h1{font-size:clamp(32px,4.6vw,54px);letter-spacing:-.02em}
+h2{font-size:clamp(28px,3.4vw,42px);letter-spacing:-.015em}
+h3{font-size:19px}
+p{margin:0 0 1em;max-width:68ch}
+a{color:var(--acc2)}
+.band{padding-block:clamp(48px,7vw,104px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--bg2)}
+.lead{font-size:clamp(17px,1.5vw,19px);color:#cfd7ec}
+.mut{color:var(--mut)}
+.small{font-size:13.5px;color:var(--mut)}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.rb{background:linear-gradient(90deg,#ff3b3b,#ff9a1f,#ffe03a,#3be37a,#2fb7ff,#5a6bff,#c058ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rbbar{height:3px;background:linear-gradient(90deg,#ff3b3b,#ff9a1f,#ffe03a,#3be37a,#2fb7ff,#5a6bff,#c058ff)}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:rgba(6,10,20,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:0 max(5vw,16px);height:56px}
+nav b{font-family:Sora;font-size:15px;white-space:nowrap}
+nav .scroll{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:28px}
+#prog{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,#ff3b3b,#ff9a1f,#ffe03a,#3be37a,#2fb7ff,#5a6bff,#c058ff)}
+.kick{display:block;font:600 15px Inter,sans-serif;color:var(--acc);margin-bottom:10px}
+h1,h2{text-wrap:balance}p{text-wrap:pretty}
+nav .scroll a{flex:none;color:var(--mut);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:8px}
+nav .scroll a:hover,nav .scroll a.on{color:var(--ink);background:var(--panel)}
+
+/* hero */
+#hero{position:relative;min-height:min(92vh,860px);display:grid;align-items:end;overflow:hidden;padding:0}
+#heroCv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hero .txt{position:relative;padding-top:120px !important;padding:0 max(5vw,16px) clamp(28px,5vw,64px);max-width:1240px;margin:0 auto;width:100%;pointer-events:none}
+#hero .txt *{pointer-events:auto}
+#hero h1{max-width:15ch;text-shadow:0 2px 24px rgba(0,0,0,.6)}
+.byline{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;color:#cfd7ec;font-size:15px;margin-bottom:18px}
+.byline a{color:#cfd7ec}
+.pill{display:inline-block;padding:4px 10px;border:1px solid #2c3a5e;border-radius:99px;font-size:13px;color:var(--mut);background:rgba(11,18,34,.7)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:24px}
+.kpis div{background:rgba(11,18,34,.86);padding:16px 18px}
+.kpis b{display:block;font-family:Sora;font-size:clamp(26px,3vw,38px);line-height:1.1}
+.kpis span{font-size:13.5px;color:var(--mut);line-height:1.35;display:block;margin-top:4px}
+.kpis div:first-child b{color:var(--acc)}
+#hero .lead{max-width:44ch;text-shadow:0 1px 12px #060a14}
+@media(max-width:900px){#hero .txt{padding-top:min(42vh,340px) !important;background:linear-gradient(180deg,rgba(6,10,20,0) 0,rgba(6,10,20,.55) 30%,rgba(6,10,20,.8) 100%)}}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* layout */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center}
+.two.rev{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+@media(max-width:900px){.two,.two.rev{grid-template-columns:minmax(0,1fr)}.two.rev>:last-child{order:-1}}
+.stage{background:#050913;border:1px solid var(--line);border-radius:16px;padding:14px;position:relative}
+.stage canvas:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.stage canvas{display:block;width:100%;border-radius:10px;touch-action:none}
+.ctrls{display:grid;gap:12px;margin-top:14px}
+.ctrl{display:grid;grid-template-columns:110px minmax(0,1fr) 64px;align-items:center;gap:10px;font-size:14.5px}
+.ctrl output{font-family:"JetBrains Mono",monospace;font-size:13.5px;text-align:right;color:#cfd7ec}
+input[type=range]{width:100%;height:44px;background:transparent;accent-color:var(--acc)}
+input[type=range]:focus-visible{outline:2px solid var(--acc2);outline-offset:2px;border-radius:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font:500 14.5px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid #26365c;border-radius:10px;padding:0 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:#3d5287}
+button.on{background:var(--acc);border-color:var(--acc);color:#1a0a04;font-weight:600}
+button:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:14px}
+.read div{background:var(--panel);border-radius:10px;padding:10px 12px}
+.read b{display:block;font-family:Sora;font-size:22px}
+.read span{font-size:13px;color:var(--mut)}
+.eq{font-family:"JetBrains Mono",monospace;font-size:14px;background:var(--panel);border-radius:10px;padding:12px 14px;margin:0 0 1em;overflow-x:auto;color:#dfe6fa}
+.note{font-size:13.5px;color:var(--mut);margin-top:10px}
+.stick{position:sticky;top:84px}@media(max-width:900px){.stick{position:static}}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:6px;background:#1a2747;color:#b9c6e6;margin-right:6px}
+
+/* compare panels */
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:640px){.duo{grid-template-columns:minmax(0,1fr)}}
+.duo .stage h3{margin:2px 4px 8px;font-size:16px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.big{font-family:Sora;font-size:clamp(30px,4vw,46px);line-height:1}
+.statrow{display:flex;gap:24px;flex-wrap:wrap;margin:10px 4px 2px}
+.statrow span{font-size:13.5px;color:var(--mut);display:block}
+
+/* loop */
+#loopSvg{width:100%;height:auto;display:block}
+@media(max-width:720px){#loopWrap::after{content:'Swipe to see the whole loop';display:block;font-size:13px;color:var(--mut);margin-top:6px}}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:12px}
+.rule{background:var(--panel);border-radius:12px;padding:14px 16px;border:1px solid transparent;transition:border-color .2s}
+.rule:hover{border-color:#34477a}
+.rule b{font-family:Sora;color:var(--acc);margin-right:6px}
+.rule p{margin:.3em 0 0;font-size:14.5px;color:#c7d0e8}
+.rule .eq{white-space:normal;font-size:12.5px;margin:.6em 0 0;padding:8px 10px;background:#0a1124}
+.rounds{display:grid;gap:8px;margin-top:8px}
+.rrow{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1.3fr);gap:12px;align-items:center;padding:8px 10px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+.rrow:hover,.rrow.on{background:var(--panel);border-color:#2a3a63}
+.rrow .rn{font-family:Sora;font-size:20px;color:var(--mut)}
+.rrow.on .rn{color:var(--acc)}
+.bars{display:grid;gap:3px}
+.bar{height:12px;border-radius:3px;position:relative}
+.bar i{position:absolute;right:-4px;transform:translateX(100%);top:-3px;font-style:normal;font-size:12.5px;color:var(--mut);font-family:"JetBrains Mono",monospace}
+.rrow .idea{font-size:14.5px}
+.rounds .bar{transform-origin:left center}
+.rounds.grow .bar{animation:barIn .9s cubic-bezier(.3,0,.2,1) both}@keyframes barIn{from{transform:scaleX(0)}to{transform:none}}
+
+.fade{animation:fade .45s ease both}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--mut);margin:8px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* table */
+.tbl{width:100%;border-collapse:collapse;font-size:14.5px}
+.tbl th{text-align:left;font-weight:600;color:var(--mut);font-size:13.5px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.tbl td{padding:9px 10px;border-bottom:1px solid #141e36;vertical-align:middle}
+.tbl td.n{font-family:"JetBrains Mono",monospace;text-align:right;white-space:nowrap}
+.tbl tr.hl td{background:rgba(255,106,61,.08)}
+.tbl .bt{display:block;height:8px;border-radius:2px;background:#2f4170;margin-top:5px}
+.tbl tr.hl .bt{background:var(--acc)}
+
+/* chart */
+.chart{position:relative}
+.chart svg{width:100%;display:block;overflow:visible}
+.chart rect:focus{outline:none}.chart rect:focus-visible{stroke:var(--acc2);stroke-width:2}
+.tip{position:absolute;pointer-events:none;background:#0b1326;border:1px solid #2c3d66;border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.4;opacity:0;transition:opacity .12s;white-space:nowrap;z-index:3}
+.lg{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.lg button{min-height:36px;font-size:13.5px;padding:0 10px;display:flex;align-items:center;gap:8px}
+.lg button.off{opacity:.38}
+.lg button i{width:18px;height:3px;border-radius:2px;display:inline-block}
+
+.hw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.hw{grid-template-columns:minmax(0,1fr)}}
+.hw div{background:var(--panel);border-radius:12px;padding:16px}
+.hw b{font-family:Sora;font-size:30px;color:var(--acc2);display:block}
+.hw span{font-size:14px;color:#c7d0e8}
+
+.setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.setup div{background:var(--bg2);padding:10px 14px}
+.setup span{display:block;font-size:13px;color:var(--mut)}
+.setup b{font-weight:600}
+
+pre{white-space:pre-wrap;word-break:break-word;background:#0a1124;border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto;font:13.5px/1.5 "JetBrains Mono",monospace;color:#dfe6fa;margin:0}
+.copyrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px}
+footer{border-top:1px solid var(--line);padding:32px max(5vw,16px);color:var(--mut);font-size:14px}
+footer .wrap{display:grid;gap:10px}
+.draft{background:#1c1408;border:1px solid #5a3a12;color:#f3c58a;font-size:13.5px;padding:8px 12px;border-radius:10px;display:inline-block}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<nav aria-label="Sections"><div id="prog"></div><div class="in">
+  <b><span class="rb">Rainbow</span> uplink</b>
+  <div class="scroll" id="navlinks">
+    <a href="#squint">Squint</a><a href="#uplink">Uplink</a><a href="#lemma">Rainbow line</a><a href="#pooling">Pooling</a><a href="#design">LLM design</a><a href="#latency">Latency</a><a href="#cap">Cap</a><a href="#results">Results</a><a href="#reproduce">Reproduce</a><a href="#paper">Paper</a>
+  </div>
+</div></nav>
+
+<header id="hero">
+  <canvas id="heroCv" aria-label="Animation of a satellite whose subcarriers fan out as a rainbow over ground terminals in hotspots, each lit terminal sending data upward"></canvas>
+  <div class="txt">
+    <div class="byline"><span class="pill" id="status">Submitted to IEEE Wireless Communications Letters</span></div>
+    <h1>Offline LLM-designed <span class="rb">rainbow</span> beamforming for wideband LEO satellite uplinks</h1>
+    <div class="byline"><span id="author">Jalal Jalali</span><span class="mut" id="affil">JuliaSpace LLC, Chicago, IL, USA</span><a id="orcid" href="https://orcid.org/0000-0002-3609-6775">ORCID</a></div>
+    <p class="lead">One radio-frequency chain on a low-Earth-orbit satellite can listen to many terminals at once if its subcarriers fan out like a rainbow. The fan must follow the traffic, and a large language model writes the rules that steer it, offline on the ground, before they are frozen and uploaded.</p>
+    <div class="kpis" id="kpis"></div>
+  </div>
+</header>
+
+<section class="band" id="squint"><div class="wrap two">
+  <div>
+    <span class="kick">The physics</span><h2>Beam squint, turned into a rainbow</h2>
+    <p>A phase shifter applies the same phase at every frequency. Across a 1.4-GHz band, each subcarrier therefore points in a slightly different direction. This is beam squint, the classic enemy of wideband phased arrays.</p>
+    <p>True-time delays (TTDs) remove the squint, so every subcarrier hits the same spot. A <b>joint phase&ndash;time array</b> (JPTA) does the opposite. It sets the delays so that the squint grows on purpose, and the subcarriers of a single RF chain fan out over the whole field of view.</p>
+    <p class="mut">Switch the payload and drag the band. Each colored lobe is one subcarrier group, from the lowest frequency in red to the highest in violet.</p>
+  </div>
+  <div class="stage">
+    <canvas id="sqCv" height="270" aria-label="Polar plot of subcarrier beam patterns"></canvas>
+    <div class="ctrls">
+      <div class="seg" role="group" aria-label="Payload">
+        <button id="sqPS">Phase shifters only</button><button id="sqTTD">True-time delay</button><button id="sqRB" class="on">Rainbow JPTA</button>
+      </div>
+      <label class="ctrl"><span>Steering</span><input id="sqU" type="range" min="-0.8" max="0.8" step="0.01" value="0.45"><output id="sqUo"></output></label>
+      <label class="ctrl"><span>Bandwidth</span><input id="sqB" type="range" min="0.02" max="0.3" step="0.005" value="0.1"><output id="sqBo"></output></label>
+      <label class="ctrl" id="sqWrow"><span>Spread W</span><input id="sqW" type="range" min="-1" max="1" step="0.01" value="0.6"><output id="sqWo"></output></label>
+    </div>
+    <div class="note" id="sqNote"></div>
+    <div class="note">Illustration with a 64-element linear array and 11 subcarrier groups. The letter's payload is a 16&times;16 planar array with 256 groups.</div>
+  </div>
+</div></section>
+
+<section class="band alt" id="uplink"><div class="wrap">
+  <div class="two rev">
+    <div class="stage">
+      <canvas id="upCv" height="360" aria-label="Top view of a satellite footprint comparing beam hopping with a rainbow map"></canvas>
+      <div class="ctrls"><div class="seg" role="group" aria-label="Scheme">
+        <button id="upBH" class="on">Beam hopping</button><button id="upST">Static rainbow line</button><button id="upMAP">Adaptive rainbow map</button>
+      </div></div>
+      <div class="read">
+        <div><b id="uN0">0</b><span>terminals transmitting, beam hopping</span></div>
+        <div><b id="uN1">0</b><span>terminals transmitting, static line</span></div>
+        <div><b id="uN2">0</b><span>terminals transmitting, adaptive map</span></div>
+      </div>
+      
+      <div class="note">Illustration of the mechanism with 120 terminals in six hotspots. It shows who transmits, not the simulated rates, which are in the results below.</div>
+    </div>
+    <div>
+      <h2>Why the uplink wants a rainbow</h2>
+      <p>A ground terminal has a small, fixed power budget, so its rate is limited by power, not by bandwidth. <b>Beam hopping</b> lights one cell per slot, and every terminal outside it stays silent. The satellite then hears the power of only a few terminals.</p>
+      <p>A <b>rainbow</b> gives every subcarrier its own direction, so terminals across the whole footprint transmit at the same time and the received power grows with their number. A <b>static</b> line sweeps the area evenly, but LEO traffic piles up over cities. Most of its subcarriers then point where there is little backlog.</p>
+      <p>The gain appears only when the rainbow <b>follows the queues</b>. That is the control problem this letter solves.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="lemma"><div class="wrap two">
+  <div>
+    <h2>Every full-gain beam is a four-parameter line</h2>
+    <p>Lemma 1 proves that a single-RF-chain JPTA reaches the full array gain <i>N</i> on <b>all</b> subcarriers only when the delays and phases are linear across the array. The subcarriers then lie on a straight <b>rainbow line</b> in spatial frequency, which wraps around the torus [&minus;1,1)&sup2;.</p>
+    <div class="eq">p<sub>m</sub> &equiv; u<sub>0</sub> + x<sub>m</sub>W<sub>u</sub>,&nbsp; q<sub>m</sub> &equiv; v<sub>0</sub> + x<sub>m</sub>W<sub>v</sub> &nbsp;(mod 2)</div>
+    <p>&theta; = (u<sub>0</sub>, v<sub>0</sub>, W<sub>u</sub>, W<sub>v</sub>) is the whole design. <b>Drag the two handles</b> on the map. W = 0 is the squinting phase-shifter beam, a short line is a focused rainbow, and a long line wraps and sweeps the whole sky.</p>
+    <p>Corollary 1 adds the hardware cost. A segment that stays inside a disk of radius &rho;(1 &minus; B/2f<sub>c</sub>) keeps every subcarrier visible and needs a TTD range of at most &radic;2&thinsp;&rho;(N<sub>x</sub>&minus;1)/B.</p>
+    <div class="seg" role="group" aria-label="Presets" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:440px">
+      <button id="lmPS">Phase-shifter beam</button><button id="lmTTD">TTD spot beam</button><button id="lmSeg" class="on">Hotspot segment</button><button id="lmWrap">Full sweep</button>
+    </div>
+  </div>
+  <div class="stage">
+    <canvas id="lmCv" height="460" aria-label="Gain map in direction cosines for a 16 by 16 JPTA, colored by subcarrier"></canvas>
+    <div class="read">
+      <div><b id="lmTau">0</b><span id="lmTauL">TTD range needed</span></div>
+      <div><b id="lmVis">0</b><span>subcarriers at full gain in the visible disk</span></div>
+      <div><b id="lmTh" class="mono" style="font-size:13px;white-space:nowrap">&nbsp;</b><span>&theta; = (u&#8320;, v&#8320;, W&#7524;, W&#7525;)</span></div>
+    </div>
+    <div class="note">Drag the handles, or focus the map and use the arrow keys (Shift moves the end handle). Exact gain of Lemma 1 for a 16&times;16 array, f<sub>c</sub> = 14 GHz, B = 1.4 GHz, 64 of 256 subcarrier groups drawn. Brightness is the best gain over the subcarriers, hue is the subcarrier that achieves it.</div>
+  </div>
+</div></section>
+
+<section class="band alt" id="pooling"><div class="wrap">
+  <h2>Many terminals at a moderate gain beat a few at full gain</h2>
+  <p class="lead">Two slots of one simulated run, 120 users, 1.6 Gb/s offered load. In each slot the payload scores a few lines and one synthesized map, then applies the best. Watch the subcarriers paint each beam from f<sub>0</sub> to f<sub>M&minus;1</sub>.</p>
+  <div class="duo" style="margin-top:22px">
+    <div class="stage"><h3><span>Slot won by the 48-user map</span><span class="mut" style="font-size:14px">partial gain, many targets</span></h3>
+      <canvas id="poMap" height="420" aria-label="Map beam snapshot"></canvas>
+      <div class="statrow"><div><b class="big" style="color:var(--acc)" id="poMapU">84</b><span>users with gain &ge; N/10</span></div><div><b class="big" style="color:var(--acc)" id="poMapS">79%</b><span>of the backlog reached</span></div></div>
+    </div>
+    <div class="stage"><h3><span>Slot won by an exact line</span><span class="mut" style="font-size:14px">full gain, one stripe</span></h3>
+      <canvas id="poLine" height="420" aria-label="Line beam snapshot"></canvas>
+      <div class="statrow"><div><b class="big" id="poLineU">45</b><span>users with gain &ge; N/10</span></div><div><b class="big" id="poLineS">31%</b><span>of the backlog reached</span></div></div>
+    </div>
+  </div>
+  <div class="ctrls" style="max-width:720px"><label class="ctrl"><span>Subcarrier</span><input id="poM" type="range" min="0" max="255" step="1" value="255" aria-label="Subcarrier group shown in both slots"><output id="poMo">auto</output></label>
+    <div class="seg"><button id="poPlay" class="on" aria-label="Play or pause the subcarrier sweep">❚❚ Pause sweep</button></div></div>
+  <p class="note">Dot area grows with the user's backlog. Bright dots receive at least a tenth of the full gain. Colored points mark where each subcarrier group points, with opacity set by its gain. Data from Fig. 2 of the letter (seed 1).</p>
+  <p style="margin-top:18px">Every terminal that transmits adds its own power. The map spreads partial gain over the users who hold most of the backlog, while the line, despite its full gain, reaches less than a third of it. The LLM reasoned exactly this when it added a map to its line candidates.</p>
+</div></section>
+
+<section class="band" id="design"><div class="wrap">
+  <span class="kick">The control</span><h2>An LLM writes the rules on the ground. None runs in orbit</h2>
+  <p class="lead">An LLM on board would be far slower than a 10-ms slot. So the LLM works offline, as a programmer. It reads a short design brief, writes Python rules with a rationale for every constant, and a simulator scores them. The best program is frozen and uploaded. On board, the frozen rules propose a few beams per slot, and the payload keeps the one with the highest utility.</p>
+  <div id="loopWrap" style="margin-top:22px"><div class="stage scroll" style="padding:10px">
+    <svg id="loopSvg" style="min-width:680px" viewBox="0 0 1000 300" role="img" aria-label="Design loop: brief to LLM to programs to verifier, scores back to the brief, then freeze and upload to on-board rules that pick a beam every slot"></svg>
+  </div></div>
+  <div class="two" style="margin-top:36px;align-items:start">
+    <div>
+      <h3>Seven rounds, about 90 minutes, 17 programs</h3>
+      <p class="mut">Backlog in Mb at 1.4 Gb/s, lower is better. Select a round to see what changed. Rounds 1 to 3 and 5b come from the full design log and are not printed in the letter.</p>
+      <div class="legend"><span><i style="background:var(--acc)"></i>training seeds</span><span><i style="background:#5f74ad"></i>unseen test seeds</span></div>
+      <div class="rounds" id="rounds"></div>
+    </div>
+    <div class="stage" style="padding:20px">
+      <span class="tag" id="rdTag">Round 4</span>
+      <h3 id="rdTitle" style="margin-top:10px">&nbsp;</h3>
+      <p id="rdText" style="color:#c7d0e8">&nbsp;</p>
+      <div class="eq" id="rdEq" style="white-space:normal">&nbsp;</div>
+    </div>
+  </div>
+  <h3 style="margin-top:40px">The frozen rules</h3>
+  <p class="mut" style="margin-bottom:0">Program I (LLM-RBF), frozen after round 4, without a runtime limit</p>
+  <div class="rules" id="rules"></div>
+  <p class="mut" style="margin:22px 0 0">Round 5, under map latency: programs L (LLM-RT-P, rules R6 and R7) and K (LLM-RT-E, rules R6 to R8)</p>
+  <div class="rules" id="rules2"></div>
+</div></section>
+
+<section class="band alt" id="latency"><div class="wrap two" style="align-items:start">
+  <div class="stick">
+    <h2>A map arrives late, so predict the demand</h2>
+    <p>A full map needs an iterative synthesis that spans several slots. Requested in slot t, it is applied in slot t + D, with D = 8. By then, bursty terminals have switched ON or OFF, and a map built from today's backlog serves queues that are emptying and misses bursts that have just begun.</p>
+    <p>Rule R6 weights each user by its backlog <b>plus the arrivals expected</b> before the map goes live, Q<sub>k</sub> + D&lambda;&#770;<sub>k</sub>. It is a look-ahead max-weight rule, and it costs no extra computation.</p>
+    <p class="mut">Set the latency and the horizon. The live view shows which terminals each late map serves, and the curve below sweeps the horizon. A moderate horizon lowers the backlog, while a much longer one over-serves terminals that are about to switch OFF.</p>
+  </div>
+  <div class="stage">
+    <canvas id="ltCv" height="300" aria-label="Live backlog of 24 terminals served by a map that arrives D slots late"></canvas>
+    <div class="legend" style="margin:6px 2px 0"><span><i style="background:#5cc8ff"></i>in the live map</span><span><i style="background:#ff6a3d"></i>in the next map</span><span><i style="background:#7be0a8;border-radius:50%"></i>terminal ON</span><span>bar height = backlog</span></div>
+    <canvas id="ltSw" height="170" style="margin-top:10px" aria-label="Mean backlog versus prediction horizon"></canvas>
+    <div class="ctrls">
+      <label class="ctrl"><span>Latency D</span><input id="ltD" type="range" min="1" max="16" step="1" value="8"><output id="ltDo"></output></label>
+      <label class="ctrl"><span>Horizon h</span><input id="ltH" type="range" min="0" max="20" step="1" value="8"><output id="ltHo"></output></label>
+      <div class="seg"><button id="ltNew">New traffic</button><button id="ltPlay" class="on">Running</button></div>
+    </div>
+    <div class="read">
+      <div><b id="ltErr">0</b><span>mean backlog vs. no prediction (h = 0)</span></div>
+      <div><b id="ltBest">0</b><span>horizons within 0.5% of the lowest backlog</span></div>
+      <div><b>475 vs. 477</b><span>letter, test backlog in Mb: tuned shorter horizon (MW-LA⋆) vs. h = D</span></div>
+    </div>
+    <div class="note">Toy closed loop, not the letter's simulator: 24 ON/OFF terminals, a map serves 12 of them, refreshed every 8 slots, 70% load, 8 traffic draws per point. In the letter, MW-LA⋆, whose shorter horizon is tuned over 21 settings, slightly beats the LLM's h = D = 8 (test backlog 475 vs. 477 Mb), because the old map still serves part of the backlog during the latency. The LLM found the right idea without a tuning loop, but not the best constant.</div>
+  </div>
+</div></section>
+
+<section class="band" id="cap"><div class="wrap two rev">
+  <div class="stage">
+    <canvas id="cpCv" height="340" aria-label="Rate of one terminal versus the number of subcarriers it receives"></canvas>
+    <div class="ctrls">
+      <label class="ctrl"><span>Link SNR</span><input id="cpS" type="range" min="-5" max="30" step="1" value="10"><output id="cpSo"></output></label>
+      <label class="ctrl"><span>Block size</span><input id="cpN" type="range" min="1" max="256" step="1" value="120"><output id="cpNo"></output></label>
+    </div>
+    <div class="read">
+      <div><b style="color:var(--acc2)">about ⅓</b><span>letter: throughput gain of the cap under overload when one terminal dominates</span></div>
+      <div><b id="cpOwn">0</b><span>rate this user loses under the M/8 cap</span></div>
+      <div><b id="cpOther" style="color:var(--ok)">0</b><span>net change of the two terminals' total rate after the cap (toy, not the letter's result)</span></div>
+    </div>
+    <div class="note">Toy model of the rate equation for one terminal at a fixed SNR. The letter's result is the simulated throughput gain of about a third under overload.</div>
+  </div>
+  <div>
+    <h2>A per-user cap that a fresh LLM instance found</h2>
+    <p>A terminal splits its fixed power over its subcarriers. Its rate, n&thinsp;log&#8322;(1 + &beta;G/n) for n subcarriers, rises quickly and then flattens. A max-weight map sizes each block by queue weight, so a terminal with a huge backlog grabs subcarriers that add almost nothing.</p>
+    <p>One fresh instance of the LLM, given only the design brief, capped every block at <b>M/8</b> and handed the rest to other terminals. When one terminal carries a large share of the load, the cap raises the throughput under overload by about a third, and it also improves a tuned conventional scheduler.</p>
+    <p>MW-LA⋆ with the cap even beats LLM-RT-F, which refreshes its map less often, and the best controller found here combines the prediction of R6, with a shorter horizon, and the cap.</p>
+    <p class="mut">Push the block size past the dashed cap line and compare what the user loses with what another terminal gains.</p>
+  </div>
+</div></section>
+
+<section class="band alt" id="results"><div class="wrap">
+  <span class="kick">The results</span><h2>Adapting the mapping, not the rainbow alone, creates the gain</h2>
+  <p class="lead" id="resLead">Throughput without a runtime limit. Static rainbow barely beats beam hopping, while the rules designed by the LLM nearly match a tuned optimizer.</p>
+  <div class="seg" role="tablist" aria-label="Result panels" style="margin-top:18px">
+    <button id="tLoad" class="on" role="tab">vs. offered load</button><button id="tK" role="tab">vs. number of users</button><button id="tShape" role="tab">vs. hotspot share</button>
+  </div>
+  <div class="lg" id="legend"></div>
+  <div class="stage chart" id="chartBox"><svg id="chart" height="400" aria-label="Throughput chart"></svg><div class="tip" id="tip"></div></div>
+  <p class="note" id="chartNote"></p>
+
+  <div style="margin-top:48px">
+    <span class="tag">Fig. 4</span><h3 style="margin:10px 0 6px">Delay at equal computation, under map latency</h3>
+    <p>Every map-based scheme now gets one 96-user synthesis every 8 slots, applied 8 slots later. Each scheme runs paired with JPTA-MW₈, a backlog-weighted map, on the same fresh seeds. The prediction rule <b>LLM-RT-P</b> cuts the delay by 10 to 17%, a clear win at 1.0 and 1.2 Gb/s. The tuned look-ahead heuristic MW-LA⋆ cuts it further, because its shorter horizon accounts for the old map that still serves part of the backlog. With the per-user cap, MW-LA⋆ is the best controller found here.</p>
+    <div class="seg" id="f4seg" style="margin:14px 0 10px"><button data-l="-1" class="on">All loads</button><button data-l="0">1.0 Gb/s</button><button data-l="1">1.2 Gb/s</button><button data-l="2">1.4 Gb/s</button></div>
+    <div class="stage chart" style="position:relative"><svg id="f4" viewBox="0 0 900 380" style="width:100%;display:block" role="img" aria-label="Forest plot of delay change against JPTA-MW8 with 95% confidence intervals"></svg><div class="tip" id="f4tip"></div></div>
+    <p class="note">Delay change against JPTA-MW₈ at equal computation, mean and 95% confidence interval over the stable fresh seeds (10, 10 and 7 at 1.0, 1.2 and 1.4 Gb/s). Filled markers: the interval excludes zero. Left of zero is less delay.</p>
+  </div>
+
+  <div class="two" style="margin-top:48px;align-items:start">
+    <div>
+      <h3>Design loop and equal computation</h3>
+      <p>Backlog in Mb at 1.4 Gb/s, lower is better. The first three rows run without a runtime limit. From round 5 on, every map-based scheme gets one 96-user synthesis every 8 slots, applied 8 slots later (D = 8), and the test seeds are seeds 6 to 10, of which 7 and 10 overload the system, so these backlogs are not comparable with the rows above.</p>
+      <div class="scroll"><table class="tbl" id="loopTbl"><thead><tr><th>Round</th><th>Program</th><th style="text-align:right">Train</th><th style="text-align:right">Test</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div>
+      <h3>What the hardware costs</h3>
+      <div class="hw" id="hw" style="grid-template-columns:minmax(0,1fr)"></div>
+    </div>
+  </div>
+  <h3 style="margin-top:40px">Simulation setup</h3>
+  <div class="setup" id="setup"></div>
+</div></section>
+
+<section class="band" id="reproduce"><div class="wrap two">
+  <div>
+    <span class="kick">Reproduction</span><h2>Fresh LLM instances largely reproduce the design from the briefs alone</h2>
+    <p>The protocol exchanges only briefs, code and scores, so other models can take the designer's place. Three fresh instances each of the same LLM and of two smaller LLMs of its family received only the briefs, without simulator access (in round 5, also program I).</p>
+    <p>All of them wrote working programs. In round 0, all aimed their lines at backlog clusters, but the smaller LLMs wrote weaker programs, and one round of score feedback did not close this gap. In round 5, every instance of the same LLM and four of the six instances of the smaller LLMs rediscovered the demand prediction of R6. So the protocol does not hinge on one model size.</p>
+    <p class="mut">Backlog ranges in Mb across instances, lower is better.</p>
+  </div>
+  <div class="stage" style="padding:20px">
+    <div class="legend"><span><i style="background:var(--acc)"></i>training seeds</span><span><i style="background:#5f74ad"></i>test seeds</span><span><i style="background:#fff"></i>original program</span></div>
+    <div id="fresh"></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="paper"><div class="wrap two" style="align-items:start">
+  <div>
+    <h2>The letter</h2>
+    <p class="draft" id="draftNote"></p>
+    <h3 style="margin-top:18px">Abstract</h3>
+    <p style="color:#c7d0e8">Rainbow beamforming turns beam squint into frequency&ndash;spatial diversity, so that one radio-frequency chain of a low-Earth-orbit (LEO) satellite can receive many power-limited uplink users at once. We prove that a joint phase&ndash;time array attains full gain on all subcarriers only along four-parameter &ldquo;rainbow lines&rdquo; and state when they are visible and how much true-time delay they need. Offline, a large language model (LLM) writes interpretable rules that adapt the beam to the queues and run on board without inference. They nearly match a tuned optimizer and, under map latency, lower the delay of a backlog-weighted map at equal computation, although a tuned look-ahead heuristic lowers it further. Fresh instances of the same LLM and of two smaller ones largely reproduce these rules from the design briefs alone, and one found a per-user subcarrier cap that raises the throughput when one terminal dominates the load.</p>
+  </div>
+  <div>
+    <h3>Cite</h3>
+    <div class="copyrow"><span class="small">BibTeX</span><button id="copyBib">Copy</button></div>
+    <pre id="bib"></pre>
+    <h3 style="margin-top:26px">Contributions</h3>
+    <ol style="color:#c7d0e8;padding-left:20px;margin:0">
+      <li>A proof that a single-RF-chain JPTA attains full gain on all subcarriers only along a four-parameter rainbow line, with its visibility condition and TTD range.</li>
+      <li>Queue-aware rainbow control under map latency, designed by an LLM in a verify-and-freeze loop and compared with tuned heuristics at equal computation.</li>
+      <li>Evidence that adapting the mapping, not the rainbow alone, creates the uplink gain, because a map pools the power of many terminals.</li>
+      <li>Evidence that fresh instances of the same and of two smaller LLMs largely reproduce the designs from the briefs alone.</li>
+    </ol>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="rbbar" style="width:120px;border-radius:2px"></div>
+  <div><b style="color:var(--ink)" id="fAuthor">Jalal Jalali</b>, JuliaSpace LLC, Chicago, IL, USA.</div>
+  <div><b style="color:var(--ink)">Acknowledgment.</b> Claude Opus 5.5, an LLM by Anthropic, generated the briefs and programs of Section III and assisted with code, figures, and editing. Section IV also tests Claude Sonnet 5.5 and Haiku 5.5.</div>
+  <div>Interactive demos illustrate the mechanisms of the letter. Quantitative results are those of the letter's simulations.</div>
+</div></footer>
+
+<script src="figs.js"></script>
+<script src="data.js"></script>
+<script>
+{
+const P = window.PAPER || {}, F = window.PAPER_FIGS || {};
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hue = t => `hsl(${(1 - t) * 0 + t * 285},95%,60%)`; // red -> violet
+const hueA = (t, a) => `hsla(${t * 285},95%,60%,${a})`;
+const redraws = [];
+const safe = (name, fn) => { try { fn(); } catch (e) { console.error(name, e); } };
+
+// shared visibility gating for animations
+const vis = new Map();
+const io = new IntersectionObserver(es => es.forEach(e => vis.set(e.target, e.isIntersecting)), { rootMargin: '100px' });
+function loop(el, fn) { io.observe(el); let last = 0; const f = t => { if (vis.get(el) !== false && document.visibilityState === 'visible') fn(t, Math.min(50, t - (last || t))); last = t; requestAnimationFrame(f); }; requestAnimationFrame(f); }
+function fit(cv, h, free) { const r = devicePixelRatio || 1, w = cv.clientWidth; const H = h || +cv.getAttribute('height'); if (!free) cv.style.height = H + 'px'; if (cv.width !== Math.round(w * r) || cv.height !== Math.round(H * r)) { cv.width = Math.round(w * r); cv.height = Math.round(H * r); } const c = cv.getContext('2d'); c.setTransform(r, 0, 0, r, 0, 0); return { c, w, h: H }; }
+function rng(seed) { let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+function gauss(r) { return Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(2 * Math.PI * r()); }
+
+// ---------- text from data ----------
+safe('text', () => {
+  if (P.status) $('status').textContent = P.status;
+  if (P.author) { $('author').textContent = P.author; $('fAuthor').textContent = P.author; }
+  if (P.affiliation) $('affil').textContent = P.affiliation;
+  if (P.orcid) $('orcid').href = 'https://orcid.org/' + P.orcid;
+  $('kpis').innerHTML = (P.headline || []).map(k => `<div><b>${esc(k.v)}</b><span>${esc(k.l)}</span></div>`).join('');
+  $('draftNote').textContent = P.draftNote || '';
+  if (!P.draftNote) $('draftNote').style.display = 'none';
+  $('bib').textContent = P.bibtex || '';
+  $('hw').innerHTML = (P.hardware || []).map(k => `<div><b>${esc(k.v)}</b><span>${esc(k.l)}</span></div>`).join('');
+  $('setup').innerHTML = (P.setup || []).map(([a, b]) => `<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('');
+  $('copyBib').addEventListener('click', async () => { try { await navigator.clipboard.writeText(P.bibtex); $('copyBib').textContent = 'Copied'; } catch (e) { $('copyBib').textContent = 'Select and copy'; } setTimeout(() => $('copyBib').textContent = 'Copy', 1800); });
+  // nav highlight
+  const links = [...document.querySelectorAll('#navlinks a')];
+  const so = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-45% 0px -50% 0px' });
+  const sh = new IntersectionObserver(es => { if (es[0].isIntersecting) links.forEach(a => a.classList.remove('on')); }, { threshold: 0.35 }); sh.observe($('hero'));
+  links.forEach(a => { const s = document.querySelector(a.getAttribute('href')); if (s) so.observe(s); }); so.observe($('hero'));
+});
+
+// ---------- hotspots shared by hero and uplink ----------
+const R0 = rng(7);
+const HOT = [[-0.45, 0.2, 1.4], [-0.15, -0.35, 1.0], [0.3, 0.3, 1.2], [0.5, -0.2, .8], [0.05, 0.5, .9], [-0.6, -0.3, .7]];
+const USERS = [];
+for (let i = 0; i < 120; i++) {
+  let x, y, h = -1;
+  if (R0() < 0.7) { h = i % 6; x = HOT[h][0] + gauss(R0) * 0.07; y = HOT[h][1] + gauss(R0) * 0.07; }
+  else { const a = R0() * 6.283, r = Math.sqrt(R0()) * 0.85; x = r * Math.cos(a); y = r * Math.sin(a); }
+  USERS.push({ x, y, h, q: (h >= 0 ? HOT[h][2] : 0.3) * (0.4 + R0() * 1.6), ph: R0() * 6.28 });
+}
+
+// ---------- hero ----------
+safe('hero', () => {
+  const cv = $('heroCv'), stars = [], rs = rng(3);
+  for (let i = 0; i < 220; i++) stars.push([rs(), rs() * 0.62, rs() * 1.3 + 0.2, rs() * 6.28]);
+  const ups = [];
+  let heroL = null, heroMB = 0;
+  // ground projection: footprint coords (x,y in [-1,1]) -> screen
+  function proj(x, y, W, H) { const wide = W > 900, cy = H * (wide ? 0.6 : 0.24), sy = H * (wide ? 0.15 : 0.06), sx = wide ? W * 0.25 : W * 0.44; const d = 1 + y * 0.22; return [W * (wide ? 0.72 : 0.5) + x * sx * d, cy + y * sy]; }
+  loop(cv, (t, dt) => {
+    const { c, w: W, h: H } = fit(cv, cv.clientHeight || 700, true);
+    const tt = RM ? 4000 : t;
+    // sky
+    const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#04060d'); g.addColorStop(0.55, '#081129'); g.addColorStop(1, '#0d2047');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    for (const s of stars) { c.fillStyle = `rgba(220,230,255,${0.25 + 0.35 * Math.sin(tt / 900 + s[3]) ** 2})`; c.fillRect(s[0] * W, s[1] * H, s[2], s[2]); }
+    // earth limb
+    const gy = proj(0, 0, W, H)[1], ex = W * 0.6, ey = gy + W * 2.2 - H * 0.2, er = W * 2.2;
+    const eg = c.createRadialGradient(ex, ey - er, 10, ex, ey - er * 0.6, er); eg.addColorStop(0, '#1d4f8f'); eg.addColorStop(1, '#0b1d3d');
+    c.fillStyle = 'rgba(80,160,255,.10)'; c.beginPath(); c.arc(ex, ey, er + 18, 0, 6.29); c.fill();
+    c.fillStyle = 'rgba(80,160,255,.12)'; c.beginPath(); c.arc(ex, ey, er + 7, 0, 6.29); c.fill();
+    c.fillStyle = eg; c.beginPath(); c.arc(ex, ey, er, 0, 6.29); c.fill();
+    // footprint ellipse
+    c.strokeStyle = 'rgba(150,190,255,.22)'; c.setLineDash([4, 6]); c.beginPath();
+    for (let a = 0; a <= 6.3; a += 0.1) { const p = proj(Math.cos(a), Math.sin(a), W, H); a ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); } c.stroke(); c.setLineDash([]);
+    // satellite
+    const sx = proj(0, 0, W, H)[0] + Math.sin(tt / 9000) * W * 0.04, sy = H * 0.12;
+    // rainbow line follows the two heaviest hotspots (their backlog swells and drains)
+    const hw = HOT.map((hh, i) => hh[2] * (1 + 0.7 * Math.sin(tt / 2600 + i * 1.7)));
+    const ord = hw.map((v, i) => [v, i]).sort((p, q) => q[0] - p[0]);
+    const tA = HOT[ord[0][1]], tB = HOT[ord[1][1]];
+    const [pA, pB] = (tA[0] < tB[0]) ? [tA, tB] : [tB, tA];
+    const kk = RM ? 1 : Math.min(1, dt / 500);
+    if (!heroL) heroL = [pA[0], pA[1], pB[0], pB[1]];
+    heroL = heroL.map((v, i) => v + ([pA[0], pA[1], pB[0], pB[1]][i] - v) * kk);
+    const [ax, ay, bx, by] = heroL;
+    // backlog halos
+    HOT.forEach((hh, i) => { const [px, py] = proj(hh[0], hh[1], W, H); const r = 10 + hw[i] * 16; c.fillStyle = 'rgba(255,190,120,.07)'; c.beginPath(); c.ellipse(px, py, r * 1.6, r * 0.5, 0, 0, 6.29); c.fill(); c.strokeStyle = 'rgba(255,190,120,.25)'; c.beginPath(); c.ellipse(px, py, r * 1.6, r * 0.5, 0, 0, 6.29); c.stroke(); });
+    const NM = 28, pts = [];
+    const isMap = RM ? 0 : Math.floor(tt / 5200) % 2; heroMB += (isMap - heroMB) * Math.min(1, dt / 450);
+    const top4 = ord.slice(0, 4).map(o => o[1]).sort((i, j) => HOT[i][0] - HOT[j][0]);
+    for (let m = 0; m < NM; m++) { const s = m / (NM - 1); const hh = HOT[top4[Math.min(3, Math.floor(m / 7))]], a = (m % 7) / 7 * 6.283 + m; const mx = hh[0] + Math.cos(a) * 0.06 * ((m % 3) + 1) / 2, my = hh[1] + Math.sin(a) * 0.06 * ((m % 3) + 1) / 2; const lx = ax + (bx - ax) * s, ly = ay + (by - ay) * s; pts.push([lx + (mx - lx) * heroMB, ly + (my - ly) * heroMB]); }
+    // beams
+    c.globalCompositeOperation = 'lighter';
+    for (let m = 0; m < NM; m++) {
+      const [px, py] = proj(pts[m][0], pts[m][1], W, H), s = m / (NM - 1);
+      const bg = c.createLinearGradient(sx, sy, px, py); bg.addColorStop(0, hueA(s, 0.0)); bg.addColorStop(1, hueA(s, 0.32));
+      c.fillStyle = bg; c.beginPath(); c.moveTo(sx, sy); c.lineTo(px - 9, py); c.lineTo(px + 9, py); c.closePath(); c.fill();
+      c.fillStyle = hueA(s, 0.5); c.beginPath(); c.ellipse(px, py, 16, 5, 0, 0, 6.29); c.fill();
+    }
+    c.globalCompositeOperation = 'source-over';
+    // users
+    for (const u of USERS) {
+      const [px, py] = proj(u.x, u.y, W, H);
+      let best = 1e9, bm = 0; for (let m = 0; m < NM; m++) { const d = (pts[m][0] - u.x) ** 2 + (pts[m][1] - u.y) ** 2; if (d < best) { best = d; bm = m; } }
+      const lit = best < 0.012 + heroMB * 0.01;
+      c.fillStyle = lit ? hue(bm / (NM - 1)) : 'rgba(170,190,230,.55)';
+      c.beginPath(); c.arc(px, py, lit ? 3.2 : 2, 0, 6.29); c.fill();
+      if (lit && !RM && Math.random() < dt / 260) ups.push({ x: px, y: py, s: bm / (NM - 1), p: 0 });
+    }
+    // uplink packets
+    for (let i = ups.length - 1; i >= 0; i--) { const u = ups[i]; u.p += dt / 1400; if (u.p >= 1) { ups.splice(i, 1); continue; } const x = u.x + (sx - u.x) * u.p, y = u.y + (sy - u.y) * u.p; c.fillStyle = hueA(u.s, 1 - u.p * 0.6); c.fillRect(x - 1.5, y - 1.5, 3, 3); }
+    // satellite body
+    c.save(); c.translate(sx, sy);
+    c.fillStyle = '#2a4a8a'; c.fillRect(-70, -9, 46, 18); c.fillRect(24, -9, 46, 18);
+    c.strokeStyle = '#5e86d6'; c.lineWidth = 1; for (let i = -66; i < -24; i += 8) { c.beginPath(); c.moveTo(i, -9); c.lineTo(i, 9); c.stroke(); } for (let i = 28; i < 70; i += 8) { c.beginPath(); c.moveTo(i, -9); c.lineTo(i, 9); c.stroke(); }
+    c.fillStyle = '#c9d3e8'; c.fillRect(-24, -2, 48, 4);
+    c.fillStyle = '#e8edf7'; c.fillRect(-15, -15, 30, 26); c.fillStyle = '#9aa7c6'; c.fillRect(-15, 5, 30, 6);
+    c.fillStyle = '#ffcf6a'; c.fillRect(-11, 11, 22, 5);
+    c.restore();
+    c.fillStyle = 'rgba(230,236,250,.85)'; c.font = '500 13px Inter, system-ui, sans-serif'; if (W > 600) { c.fillText('one RF chain, 256 subcarrier groups', sx + 80, sy + 4); const lbl = heroMB > 0.5 ? 'map: partial gain, many terminals' : 'exact line: full gain along the line'; c.fillStyle = heroMB > 0.5 ? '#ffb067' : '#8fd8ff'; c.fillText(lbl, sx + 80, sy + 24); }
+  });
+});
+
+// ---------- squint (1D) ----------
+safe('squint', () => {
+  const cv = $('sqCv'); let mode = 'RB', Wc = null, anim = 0;
+  const btn = { PS: $('sqPS'), TTD: $('sqTTD'), RB: $('sqRB') };
+  const target = () => { const u0 = +$('sqU').value, b = +$('sqB').value; return mode === 'PS' ? 0 : mode === 'TTD' ? u0 * b / 2 : +$('sqW').value; };
+  Object.entries(btn).forEach(([k, b]) => b.addEventListener('click', () => {
+    const from = Wc == null ? target() : Wc; mode = k; Object.values(btn).forEach(x => x.classList.toggle('on', x === b));
+    const to = target(), t0 = performance.now(), my = ++anim;
+    const f = t => { if (my !== anim) return; const e = Math.min(1, (t - t0) / 650), q = e < .5 ? 2 * e * e : 1 - ((-2 * e + 2) ** 2) / 2; Wc = from + (to - from) * q; draw(true); if (e < 1) requestAnimationFrame(f); };
+    RM ? (Wc = to, draw(true)) : requestAnimationFrame(f);
+  }));
+  ['sqU', 'sqB', 'sqW'].forEach(i => $(i).addEventListener('input', () => { anim++; Wc = null; draw(); }));
+  const roSq = new ResizeObserver(() => draw(true)); roSq.observe(cv); redraws.push(() => draw(true));
+  function draw(keep) {
+    const { c, w, h } = fit(cv), u0 = +$('sqU').value, b = +$('sqB').value, Wr = +$('sqW').value;
+    $('sqUo').textContent = (Math.asin(u0) * 180 / Math.PI).toFixed(0) + '\u00b0';
+    $('sqBo').textContent = (b * 100).toFixed(1) + '%';
+    $('sqWo').textContent = Wr.toFixed(2);
+    $('sqWrow').style.display = mode === 'RB' ? '' : 'none';
+    if (!keep || Wc == null) Wc = target(); const N = 64, M = 11, W = Wc;
+    const cx = w / 2, cy = h - 18, R = Math.min(w / 2 - 34, h - 34);
+    c.clearRect(0, 0, w, h);
+    c.strokeStyle = '#1f2b47'; c.lineWidth = 1;
+    for (const r of [0.25, 0.5, 0.75, 1]) { c.beginPath(); c.arc(cx, cy, R * r, Math.PI, 2 * Math.PI); c.stroke(); }
+    for (let a = -90; a <= 90; a += 30) { const t = a * Math.PI / 180; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + R * Math.sin(t), cy - R * Math.cos(t)); c.stroke(); c.fillStyle = '#5d6a8c'; c.font = '12px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.fillText(a + '\u00b0', cx + (R + 12) * Math.sin(t), cy - (R + 12) * Math.cos(t) + 4); }
+    const peaks = [];
+    for (let m = 0; m < M; m++) {
+      const x = (2 * m - M + 1) / M, s = 1 + x * b / 2;
+      c.beginPath(); let bestG = 0, bestA = 0;
+      for (let i = 0; i <= 360; i++) {
+        const th = -Math.PI / 2 + Math.PI * i / 360, u = Math.sin(th);
+        const psi = Math.PI * (s * u - u0 - x * W);
+        const sn = Math.sin(psi / 2); const D = Math.abs(sn) < 1e-9 ? N : Math.sin(N * psi / 2) / sn;
+        const g = D * D / (N * N);
+        if (g > bestG) { bestG = g; bestA = th; }
+        const r = R * g, px = cx + r * Math.sin(th), py = cy - r * Math.cos(th);
+        i ? c.lineTo(px, py) : c.moveTo(px, py);
+      }
+      c.closePath(); c.fillStyle = hueA(m / (M - 1), 0.12); c.fill(); c.strokeStyle = hue(m / (M - 1)); c.lineWidth = 1.5; c.stroke();
+      peaks.push(bestA);
+    }
+    const spread = (Math.max(...peaks) - Math.min(...peaks)) * 180 / Math.PI;
+    $('sqNote').textContent = mode === 'PS' ? `The subcarriers squint over ${spread.toFixed(1)}\u00b0, so the band edges miss a user at the steering angle.`
+      : mode === 'TTD' ? `Delays align every subcarrier. Spread ${spread.toFixed(1)}\u00b0, one spot beam for the whole band.`
+      : `The JPTA fans the subcarriers over ${spread.toFixed(0)}\u00b0. Each one is a full-gain beam toward its own users.`;
+  }
+});
+
+// ---------- uplink comparison ----------
+safe('uplink', () => {
+  const cv = $('upCv'); let mode = 'BH';
+  const btn = { BH: $('upBH'), ST: $('upST'), MAP: $('upMAP') };
+  let fadeT = -1e9, dn = 0, dq = 0; const seen = {}; let lastB = -1e9;
+  const cntOf = (m, t, litCell) => { let tg = []; if (m === 'ST') for (let k = 0; k < 64; k++) { const s = k / 63, kk = s * 7, row = Math.floor(kk), fr = kk - row; tg.push([-0.85 + 1.7 * fr, -0.82 + row * 0.235 + fr * 0.235]); }
+    if (m === 'MAP') tg = USERS.map((u, i) => [u.q * (1 + 0.3 * Math.sin(t / 1500 + u.ph)), i]).sort((a, b) => b[0] - a[0]).slice(0, 84).map(a => [USERS[a[1]].x, USERS[a[1]].y]);
+    let q = 0; USERS.forEach((u, k) => { let on; if (m === 'BH') on = userCell[k] === litCell; else { let bd = 9; tg.forEach(g => { const d = (g[0] - u.x) ** 2 + (g[1] - u.y) ** 2; if (d < bd) bd = d; }); on = bd < (m === 'ST' ? 0.012 : 0.004); } if (on) q++; }); return q; };
+  Object.entries(btn).forEach(([k, b]) => b.addEventListener('click', () => { mode = k; fadeT = performance.now(); Object.values(btn).forEach(x => x.classList.toggle('on', x === b)); }));
+  const gp = USERS.map((u, i) => 0.25 + 0.5 * ((i * 0.6180339) % 1));
+  // hex cells
+  const cells = []; const hr = 0.17;
+  for (let i = -6; i <= 6; i++) for (let j = -6; j <= 6; j++) { const x = (i + j / 2) * hr * 1.732, y = j * hr * 1.5; if (x * x + y * y < 0.95) cells.push([x, y]); }
+  const userCell = USERS.map(u => { let b = 0, d = 9; cells.forEach((c, i) => { const e = (c[0] - u.x) ** 2 + (c[1] - u.y) ** 2; if (e < d) { d = e; b = i; } }); return b; });
+  const ups = []; let slot = 0, acc = 0, lit = 0;
+  const qtot = USERS.reduce((a, u) => a + u.q, 0);
+  loop(cv, (t, dt) => {
+    const { c, w, h } = fit(cv);
+    const S = Math.min(w, h) / 2 - 14, cx = w / 2, cy = h / 2;
+    const P = (x, y) => [cx + x * S, cy + y * S];
+    acc += RM ? 0 : dt; if (acc > 700) { acc = 0; slot++; }
+    // BH: pick heaviest-weighted cell rotating
+    if (mode === 'BH') { const order = cells.map((c, i) => [USERS.reduce((a, u, k) => a + (userCell[k] === i ? u.q : 0), 0), i]).sort((a, b) => b[0] - a[0]); lit = order[slot % 8][1]; }
+    const fa = RM ? 1 : Math.min(1, (t - fadeT) / 450);
+    c.fillStyle = '#071024'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#0b1a38'; c.beginPath(); c.arc(cx, cy, S, 0, 6.29); c.fill();
+    // cells
+    cells.forEach((ce, i) => {
+      const [x, y] = P(ce[0], ce[1]); c.beginPath();
+      for (let a = 0; a < 6; a++) { const an = a * Math.PI / 3 + Math.PI / 6; const px = x + hr * S * Math.cos(an) * 0.98, py = y + hr * S * Math.sin(an) * 0.98; a ? c.lineTo(px, py) : c.moveTo(px, py); }
+      c.closePath(); if (mode === 'BH' && i === lit) { c.fillStyle = 'rgba(255,255,255,.18)'; c.fill(); } c.strokeStyle = 'rgba(120,150,210,.13)'; c.stroke();
+    });
+    // rainbow targets
+    c.globalAlpha = fa;
+    const tg = [];
+    if (mode === 'ST') { for (let m = 0; m < 64; m++) { const s = m / 63; const k = s * 7; const row = Math.floor(k), fr = k - row; tg.push([-0.85 + 1.7 * fr, -0.82 + row * 0.235 + fr * 0.235, s]); } }
+    if (mode === 'MAP') { const idx = USERS.map((u, i) => [u.q * (1 + 0.3 * Math.sin(t / 1500 + u.ph)), i]).sort((a, b) => b[0] - a[0]).slice(0, 84).map(a => a[1]).sort((a, b) => Math.atan2(USERS[a].y, USERS[a].x) - Math.atan2(USERS[b].y, USERS[b].x)); idx.forEach((i, n) => tg.push([USERS[i].x, USERS[i].y, n / (idx.length - 1)])); }
+    if (mode === 'ST') { c.globalCompositeOperation = 'lighter'; c.globalAlpha = fa; for (let i = 0; i < tg.length; i++) { const [x, y] = P(tg[i][0], tg[i][1]); c.fillStyle = hueA(tg[i][2], .2); c.beginPath(); c.arc(x, y, 0.11 * S, 0, 6.29); c.fill(); } c.globalCompositeOperation = 'source-over'; }
+    let n = 0, qs = 0;
+    USERS.forEach((u, k) => {
+      let on = false, col = 'rgba(170,190,230,.5)';
+      if (mode === 'BH') on = userCell[k] === lit;
+      else { let bd = 9, bs = 0; tg.forEach(g => { const d = (g[0] - u.x) ** 2 + (g[1] - u.y) ** 2; if (d < bd) { bd = d; bs = g[2]; } }); on = bd < (mode === 'ST' ? 0.012 : 0.004); if (on) col = hue(bs); }
+      let a = 1, rad = on ? 2.5 + Math.sqrt(u.q) * 2 : 2.2;
+      if (on) { n++; qs += u.q; if (mode === 'BH') col = '#fff'; if (mode === 'MAP') { a = gp[k]; rad = 2 + Math.sqrt(u.q) * 1.6; } }
+      const [x, y] = P(u.x, u.y);
+      c.globalAlpha = on ? a * fa + (1 - fa) * 0.4 : 1; c.fillStyle = col; c.beginPath(); c.arc(x, y, rad, 0, 6.29); c.fill(); c.globalAlpha = 1;
+      if (on && !RM && Math.random() < dt / 500) ups.push({ x, y, c: col, p: 0 });
+    });
+    for (let i = ups.length - 1; i >= 0; i--) { const u = ups[i]; u.p += dt / 700; if (u.p >= 1) { ups.splice(i, 1); continue; } c.globalAlpha = 1 - u.p; c.strokeStyle = u.c; c.beginPath(); c.arc(u.x, u.y, 3 + u.p * 14, 0, 6.29); c.stroke(); c.globalAlpha = 1; }
+    if (t - lastB > 300) { lastB = t; const ordB = cells.map((c, i) => [USERS.reduce((a, u, k) => a + (userCell[k] === i ? u.q : 0), 0), i]).sort((a, b) => b[0] - a[0]); const nb = cntOf('BH', t, ordB[slot % 8][1]), ns = cntOf('ST', t), nm = cntOf('MAP', t); [nb, ns, nm].forEach((v, i) => { const e = $('uN' + i); e.textContent = v; e.style.color = ['BH', 'ST', 'MAP'][i] === mode ? 'var(--acc)' : ''; }); }
+    dn += (n - dn) * Math.min(1, dt / 160); dq += (qs / qtot - dq) * Math.min(1, dt / 160);  
+    c.fillStyle = '#9aa7c6'; c.font = '13px Inter, system-ui, sans-serif'; c.textAlign = 'left'; c.fillText(mode === 'BH' ? 'one spot beam, full gain, one cell' : mode === 'ST' ? 'fixed line, full gain along its sweep' : 'map, partial gain on many terminals', 12, 22);
+  });
+});
+
+// ---------- lemma playground ----------
+safe('lemma', () => {
+  const cv = $('lmCv');
+  const fc = 14e9, B = 1.4e9, Nx = 16, Ny = 16, M = 256, MS = 64, RES = 150;
+  const SU = (F.snap && F.snap.map.users) || [];
+  const segP = () => { if (SU.length < 2) return { u0: -0.12, v0: 0.05, Wu: 0.28, Wv: 0.16 }; const srt = SU.slice().sort((a, b) => b[2] - a[2]); const A = srt[0], Bq = srt.find(u => Math.hypot(u[0] - A[0], u[1] - A[1]) > 0.5) || srt[1]; return { u0: (A[0] + Bq[0]) / 2, v0: (A[1] + Bq[1]) / 2, Wu: (Bq[0] - A[0]) / 2, Wv: (Bq[1] - A[1]) / 2 }; };
+  let th = segP();
+  const presets = {
+    lmPS: () => ({ u0: 0.45, v0: 0.3, Wu: 0, Wv: 0 }),
+    lmTTD: () => ({ u0: 0.45, v0: 0.3, Wu: 0.45 * B / (2 * fc), Wv: 0.3 * B / (2 * fc) }),
+    lmSeg: () => segP(),
+    lmWrap: () => ({ u0: 0, v0: 0, Wu: 1.0, Wv: 0.25 })
+  };
+  Object.keys(presets).forEach(k => $(k).addEventListener('click', () => { th = presets[k](); Object.keys(presets).forEach(j => $(j).classList.toggle('on', j === k)); draw(); }));
+  const img = document.createElement('canvas'); img.width = RES; img.height = RES;
+  const ic = img.getContext('2d'), id = ic.createImageData(RES, RES);
+  const ax = new Float32Array(MS * RES), ay = new Float32Array(MS * RES);
+  const hues = []; for (let k = 0; k < MS; k++) hues.push(hslRgb(k / (MS - 1) * 285, .95, .6));
+  function hslRgb(h, s, l) { const a = s * Math.min(l, 1 - l), f = n => { const k = (n + h / 30) % 12; return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); }; return [f(0) * 255, f(8) * 255, f(4) * 255]; }
+  const dir = (L, psi) => { const s = Math.sin(psi / 2); const D = Math.abs(s) < 1e-7 ? L : Math.sin(L * psi / 2) / s; return (D / L) ** 2; };
+  let view = 1.05;
+  function compute() {
+    for (let k = 0; k < MS; k++) {
+      const m = Math.round(k * (M - 1) / (MS - 1)), x = (2 * m - M + 1) / M, s = 1 + x * B / (2 * fc);
+      for (let i = 0; i < RES; i++) { const u = (i / (RES - 1) * 2 - 1) * view; ax[k * RES + i] = dir(Nx, Math.PI * (s * u - th.u0 - x * th.Wu)); ay[k * RES + i] = dir(Ny, Math.PI * (s * u - th.v0 - x * th.Wv)); }
+    }
+    const d = id.data;
+    for (let j = 0; j < RES; j++) { const v = -((j / (RES - 1)) * 2 - 1) * view; for (let i = 0; i < RES; i++) {
+      const u = (i / (RES - 1) * 2 - 1) * view, p = (j * RES + i) * 4;
+      if (u * u + v * v > 1) { d[p] = 6; d[p + 1] = 9; d[p + 2] = 18; d[p + 3] = 255; continue; }
+      let best = 0, bk = 0; const jj = RES - 1 - j;
+      for (let k = 0; k < MS; k++) { const g = ax[k * RES + i] * ay[k * RES + jj]; if (g > best) { best = g; bk = k; } }
+      const b = Math.pow(best, 0.45), cc = hues[bk];
+      d[p] = 12 + cc[0] * b; d[p + 1] = 18 + cc[1] * b; d[p + 2] = 34 + cc[2] * b; d[p + 3] = 255;
+    } }
+    ic.putImageData(id, 0, 0);
+  }
+  // note: ay indexed by v ascending; row j maps to v descending, so jj handles that
+  let geo = null, rho = 0.62 * (1 - B / (2 * fc));
+  function draw() {
+    compute();
+    const { c, w } = fit(cv, Math.min(cv.clientWidth, 560)); const h = cv.clientHeight;
+    const S = Math.min(w, h); const ox = (w - S) / 2;
+    c.fillStyle = '#050913'; c.fillRect(0, 0, w, h);
+    c.imageSmoothingEnabled = true; c.drawImage(img, ox, 0, S, S);
+    const P = (u, v) => [ox + (u / view + 1) / 2 * S, (1 - v / view) / 2 * S];
+    geo = { P, S, ox };
+    // disk and axes
+    c.strokeStyle = 'rgba(200,215,255,.35)'; c.lineWidth = 1; c.beginPath(); const [cx, cy] = P(0, 0); c.arc(cx, cy, S / 2 / view, 0, 6.29); c.stroke();
+    rho = 0.62 * (1 - B / (2 * fc)); c.setLineDash([5, 5]); c.strokeStyle = 'rgba(123,224,168,.55)'; c.beginPath(); c.arc(cx, cy, rho * S / 2 / view, 0, 6.29); c.stroke(); c.setLineDash([]); c.fillStyle = 'rgba(123,224,168,.8)'; c.font = '12px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.fillText('Corollary 1 disk, \u03c1 = 0.62', cx, cy - rho * S / 2 / view - 6); c.textAlign = 'left';
+    for (const u of SU) { const [x, y] = P(u[0], u[1]); c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(x, y, 1.2 + Math.sqrt(Math.max(u[2], .3)) * 0.9, 0, 6.29); c.fill(); }
+    c.setLineDash([3, 4]); c.strokeStyle = 'rgba(200,215,255,.12)'; c.beginPath(); c.moveTo(...P(-1, 0)); c.lineTo(...P(1, 0)); c.moveTo(...P(0, -1)); c.lineTo(...P(0, 1)); c.stroke(); c.setLineDash([]);
+    c.fillStyle = '#8796b8'; c.font = '12px Inter, system-ui, sans-serif'; c.fillText('u', P(1, 0)[0] - 12, P(1, 0)[1] - 6); c.fillText('v', P(0, 1)[0] + 6, P(0, 1)[1] + 14);
+    // handles: center (u0,v0) and tip (u0+Wu, v0+Wv)
+    const a = P(th.u0, th.v0), b = P(th.u0 + th.Wu, th.v0 + th.Wv), e = P(th.u0 - th.Wu, th.v0 - th.Wv);
+    c.strokeStyle = 'rgba(255,255,255,.55)'; c.setLineDash([2, 4]); c.beginPath(); c.moveTo(...e); c.lineTo(...b); c.stroke(); c.setLineDash([]);
+    const dl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / dl, ny = (b[0] - a[0]) / dl;
+    for (const [p, l, f] of [[a, 'center (u\u2080, v\u2080)', '#fff'], [b, 'end f\u2098, m = M \u2212 1', '#c058ff']]) { c.fillStyle = f; c.strokeStyle = '#050913'; c.lineWidth = 2; c.beginPath(); c.arc(p[0], p[1], 8, 0, 6.29); c.fill(); c.stroke(); c.fillStyle = '#e6ecfa'; c.font = '12px Inter, system-ui, sans-serif'; const lx = p[0] + nx * 18, ly = p[1] + ny * 18 + 4, tw = c.measureText(l).width; let al = nx > 0 ? 'left' : 'right'; if (al === 'left' && lx + tw > w - 6) al = 'right'; if (al === 'right' && lx - tw < 6) al = 'left'; const bx0 = al === 'left' ? lx - 5 : lx - tw - 5; c.fillStyle = 'rgba(5,9,19,.8)'; c.fillRect(bx0, ly - 13, tw + 10, 18); c.fillStyle = '#e6ecfa'; c.textAlign = al; c.fillText(l, lx, ly); c.textAlign = 'left'; }
+    // readouts
+    const tau = ((Nx - 1) * Math.abs(th.Wu) + (Ny - 1) * Math.abs(th.Wv)) / B * 1e9;
+    $('lmTau').textContent = tau.toFixed(tau < 1 ? 2 : 1) + ' ns';
+    const inDisk = Math.hypot(th.u0 + th.Wu, th.v0 + th.Wv) <= rho && Math.hypot(th.u0 - th.Wu, th.v0 - th.Wv) <= rho;
+    $('lmTau').style.color = tau <= 9.4 ? 'var(--ok)' : 'var(--acc)'; $('lmTauL').textContent = inDisk ? 'TTD range, inside the disk' : tau <= 9.4 ? 'TTD range, segment leaves the disk' : 'TTD range, above the 9.4-ns bound';
+    let vis = 0; for (let m = 0; m < M; m++) { const x = (2 * m - M + 1) / M, s = 1 + x * B / (2 * fc); let p = th.u0 + x * th.Wu, q = th.v0 + x * th.Wv; p = ((p + 1) % 2 + 2) % 2 - 1; q = ((q + 1) % 2 + 2) % 2 - 1; if (p * p + q * q <= s * s) vis++; }
+    $('lmVis').textContent = vis + ' / 256';
+    $('lmTh').textContent = `(${th.u0.toFixed(2)}, ${th.v0.toFixed(2)}, ${th.Wu.toFixed(2)}, ${th.Wv.toFixed(2)})`;
+  }
+  let drag = null, pend = false;
+  const pos = ev => { const r = cv.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
+  const toUV = ([x, y]) => [((x - geo.ox) / geo.S * 2 - 1) * view, (1 - y / geo.S * 2) * view];
+  cv.addEventListener('pointerdown', ev => { if (!geo) return; const p = pos(ev); const a = geo.P(th.u0, th.v0), b = geo.P(th.u0 + th.Wu, th.v0 + th.Wv); const da = Math.hypot(p[0] - a[0], p[1] - a[1]), db = Math.hypot(p[0] - b[0], p[1] - b[1]); drag = db < da ? 'tip' : 'c'; cv.setPointerCapture(ev.pointerId); move(ev); });
+  const move = ev => { if (!drag) return; const [u, v] = toUV(pos(ev)); const cl = x => Math.max(-1, Math.min(1, x)); if (drag === 'c') { th.u0 = cl(u); th.v0 = cl(v); } else { th.Wu = Math.max(-1.2, Math.min(1.2, u - th.u0)); th.Wv = Math.max(-1.2, Math.min(1.2, v - th.v0)); } Object.keys(presets).forEach(j => $(j).classList.remove('on')); if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; draw(); }); } };
+  cv.addEventListener('pointermove', move);
+  cv.addEventListener('pointerup', () => drag = null);
+  cv.tabIndex = 0;
+  cv.addEventListener('keydown', ev => { const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[ev.key]; if (!k) return; ev.preventDefault(); const d = 0.02; if (ev.shiftKey) { th.Wu = Math.max(-1.2, Math.min(1.2, th.Wu + k[0] * d)); th.Wv = Math.max(-1.2, Math.min(1.2, th.Wv + k[1] * d)); } else { th.u0 = Math.max(-1, Math.min(1, th.u0 + k[0] * d)); th.v0 = Math.max(-1, Math.min(1, th.v0 + k[1] * d)); } Object.keys(presets).forEach(j => $(j).classList.remove('on')); draw(); });
+  new ResizeObserver(() => draw()).observe(cv); redraws.push(draw);
+});
+
+// ---------- pooling snapshot ----------
+safe('pooling', () => {
+  const sn = F.snap; if (!sn) return;
+  let man = null;
+  $('poM').addEventListener('input', () => { man = +$('poM').value; $('poMo').textContent = 'f' + man; $('poPlay').classList.remove('on'); $('poPlay').textContent = '\u25b6 Play sweep'; });
+  $('poPlay').addEventListener('click', () => { if (man == null) { man = Math.floor(((performance.now() % 5200) / (5200 * 0.7)) * 255); man = Math.min(255, man); $('poM').value = man; $('poMo').textContent = 'f' + man; $('poPlay').classList.remove('on'); $('poPlay').textContent = '\u25b6 Play sweep'; } else { man = null; $('poMo').textContent = 'auto'; $('poPlay').classList.add('on'); $('poPlay').textContent = '\u275a\u275a Pause sweep'; } });
+  for (const [id, key] of [['poMap', 'map'], ['poLine', 'line']]) {
+    const cv = $(id), d = sn[key];
+    const qt = d.users.reduce((a, u) => a + u[2], 0), sv = d.users.filter(u => u[3] >= 0.1);
+    $(id + 'U').textContent = sv.length; $(id + 'S').textContent = Math.round(100 * sv.reduce((a, u) => a + u[2], 0) / qt) + '%';
+    const V = 0.62;
+    loop(cv, t => {
+      const { c, w, h } = fit(cv); const S = Math.min(w, h), ox = (w - S) / 2, oy = (h - S) / 2;
+      const P = (u, v) => [ox + (u / V + 1) / 2 * S, oy + (1 - v / V) / 2 * S];
+      c.fillStyle = '#050913'; c.fillRect(0, 0, w, h);
+      c.strokeStyle = '#18233f'; c.lineWidth = 1;
+      for (let g = -0.5; g <= 0.51; g += 0.25) { c.beginPath(); c.moveTo(...P(g, -V)); c.lineTo(...P(g, V)); c.moveTo(...P(-V, g)); c.lineTo(...P(V, g)); c.stroke(); }
+      c.fillStyle = '#5d6a8c'; c.font = '12px Inter, system-ui, sans-serif'; c.fillText('u', P(V, 0)[0] - 14, P(V, 0)[1] - 6); c.fillText('v', P(0, V)[0] + 6, P(0, V)[1] + 14);
+      const cyc = 5200; let ph = RM ? 1 : Math.min(1, ((t % cyc) / (cyc * 0.7))); if (man != null) ph = man / 255;
+      const mM = Math.floor(ph * 255); if (man == null && key === 'map') { const o = $('poMo'); const tx = 'f' + mM; if (o.textContent !== tx) { o.textContent = tx; $('poM').value = mM; } $('poM').setAttribute('aria-valuetext', 'subcarrier group ' + mM); }
+      c.globalCompositeOperation = 'lighter';
+      for (let m = 0; m <= mM; m++) { const [u, v, g] = d.beams[m]; const [x, y] = P(u, v); c.fillStyle = hueA(m / 255, 0.15 + 0.6 * Math.min(1, g)); c.beginPath(); c.arc(x, y, 4, 0, 6.29); c.fill(); }
+      c.globalCompositeOperation = 'source-over';
+      for (const [u, v, q, s] of d.users) { const [x, y] = P(u, v); const r = 1.6 + Math.sqrt(Math.max(q, 0.5)) * 1.5; const on = s >= 0.1 && ph > 0.15; c.fillStyle = on ? 'rgba(255,255,255,.95)' : 'rgba(120,135,170,.45)'; c.beginPath(); c.arc(x, y, r, 0, 6.29); c.fill(); }
+      if (ph < 1 || man != null) { const [u, v] = d.beams[mM]; const [x, y] = P(u, v); c.strokeStyle = hue(mM / 255); c.lineWidth = 2; c.beginPath(); c.arc(x, y, 9, 0, 6.29); c.stroke(); c.lineWidth = 1; c.beginPath(); c.moveTo(x + 7, y - 7); c.lineTo(x + 26, y - 26); c.stroke(); c.fillStyle = '#e6ecfa'; c.font = '12px "JetBrains Mono", ui-monospace, monospace'; c.fillText('f' + mM, x + 29, y - 28); }
+      // spectrum bar
+      const gr = c.createLinearGradient(ox + 12, 0, ox + S - 12, 0); for (let i = 0; i <= 6; i++) gr.addColorStop(i / 6, hue(i / 6));
+      c.fillStyle = gr; c.fillRect(ox + 12, h - 10, (S - 24) * ph, 4);
+    });
+  }
+});
+
+// ---------- design loop svg ----------
+safe('loop', () => {
+  const sv = $('loopSvg');
+  const box = (x, y, w, h, t, s, col) => `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="#101a30" stroke="${col || '#2a3a63'}" stroke-width="1.5"/><text x="${x + w / 2}" y="${y + h / 2 - (s ? 4 : -5)}" fill="#edf1fb" font-family="Sora" font-weight="700" font-size="17" text-anchor="middle">${t}</text>${s ? `<text x="${x + w / 2}" y="${y + h / 2 + 16}" fill="#9aa7c6" font-family="Inter" font-size="13" text-anchor="middle">${s}</text>` : ''}</g>`;
+  const paths = [
+    ['M170,70 L250,70', '#ff9a1f'], ['M410,70 L490,70', '#ffe03a'], ['M650,70 L730,70', '#3be37a'],
+    ['M810,100 C810,170 120,170 90,100', '#2fb7ff'], ['M570,100 L570,200', '#ff6a3d'], ['M650,240 L730,240', '#c058ff'], ['M810,210 C860,170 940,180 930,240 C920,300 740,300 730,270', '#5a6bff']
+  ];
+  sv.innerHTML = `
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5d6a8c"/></marker></defs>
+  <text x="10" y="22" fill="#9aa7c6" font-family="Inter" font-size="14">On the ground, offline</text>
+  <text x="10" y="292" fill="#9aa7c6" font-family="Inter" font-size="14">On board, every 10-ms slot, no LLM</text>
+  <line x1="0" y1="160" x2="1000" y2="160" stroke="#1f2b47" stroke-dasharray="4 6"/>
+  ${paths.map(([d, c], i) => `<path id="lp${i}" d="${d}" fill="none" stroke="#2c3a5e" stroke-width="2" marker-end="url(#ar)"/>`).join('')}
+  ${box(10, 40, 160, 60, 'Design brief', 'physics, state, scores')}
+  ${box(250, 40, 160, 60, 'LLM', 'writes rules + rationale', '#ff6a3d')}
+  ${box(490, 40, 160, 60, 'Programs', 'NumPy, no learning')}
+  ${box(730, 40, 160, 60, 'Verifier', 'exact simulator, 3 seeds')}
+  <text x="300" y="128" fill="#5cc8ff" font-family="Inter" font-size="13" text-anchor="middle">training scores enter the next brief</text>
+  <text x="580" y="128" fill="#ff6a3d" font-family="Inter" font-size="13">freeze &amp; upload</text>
+  ${box(490, 205, 160, 70, 'Frozen rules', 'R1\u2013R5, or R6\u2013R8')}
+  ${box(730, 205, 160, 70, 'Pick max U', 'apply \u03c4\u2099, \u03c6\u2099')}
+  <text x="930" y="300" fill="#9aa7c6" font-family="Inter" font-size="13" text-anchor="end">next slot</text>
+  ${box(250, 205, 160, 70, 'Onboard state', 'Q, \u2113, \u03bb\u0302, u, v, SNR')}
+  <path d="M410,240 L490,240" fill="none" stroke="#2c3a5e" stroke-width="2" marker-end="url(#ar)"/>
+  ${RM ? '' : paths.map(([d, c], i) => `<circle r="5" fill="${c}"><animateMotion dur="${i === 3 || i === 6 ? 3.2 : 1.6}s" begin="-${(i % 4) * 0.4 + 0.1}s" repeatCount="indefinite"><mpath href="#lp${i}"/></animateMotion></circle>`).join('')}
+  `;
+});
+
+// ---------- rounds and rules ----------
+safe('rounds', () => {
+  const R = P.rounds || [], si = R.findIndex(r => r.sep), mxA = Math.max(...R.slice(0, si < 0 ? R.length : si).map(r => r.test)), mxB = si < 0 ? 1 : Math.max(...R.slice(si).map(r => r.test)), mx = mxA;
+  const det = {
+    '0': ['Lines between backlog clusters', 'The round-0 brief states the payload, the traffic, Lemma 1, the allocator, the utility and a budget of eight candidates per slot. It asks for three diverse NumPy programs. The best one joins pairs of backlog clusters by rainbow lines.', 'candidates = segments(cluster_i, cluster_j)'],
+    '1': ['Weight per unit length', 'Because a line spreads its subcarriers almost evenly along its length, the LLM ranks segments by covered backlog per unit length. Long lines through empty sky lose.', 'score = covered_weight(seg) / length(seg)'],
+    '2': ['Maps enter', 'From round 2 a candidate may also be a map, a target direction per subcarrier realized by alternating optimization. The LLM aims subcarriers at cluster centres.', 'map = AO(targets = cluster centres)'],
+    '3': ['Coarse and fine maps', 'With the exact allocator now in the verifier, the LLM combines a coarse cluster map with a fine per-user map.', 'U = \u03a3 Q\u2096 min{r\u0304\u2096, Q\u2096}'],
+    '5b': ['Request maps only when demand moves', 'Program K adds the trigger R8 to L. It requests a new map only when the weight profile has moved by a total-variation distance of 0.2 since the last request, or after 16 slots, which halves the number of maps at a 1.6% throughput loss.', 'TV(w, w_last) > 0.2  or  16 slots'],
+    '5': ['Predict the demand the late map will meet', 'A fifth round gave the LLM a harness in which a map requested in slot t is usable from slot t + 8, with one synthesis per 8 slots. Program L weights each user by its backlog plus the arrivals expected before the map goes live (R6) and builds a 96-user map from these weights (R7). Its test seeds are seeds 6 to 10, so its backlog is not comparable with the rounds above.', '(Q\u2096 + D\u03bb\u0302\u2096) log\u2082(1 + \u03b2\u2096N/4),  D = 8'],
+    '4': ['Lines plus a 48-user map, frozen', 'Program I merges four line rules with a map for the 48 heaviest users. Program I, the best in training, was frozen after round 4.', 'R1\u2013R4 lines  +  R5 map(48 users, 4 AO iterations)']
+  };
+  const host = $('rounds');
+  host.innerHTML = R.map((r, i) => (r.sep ? `<div class="small" style="border-top:1px solid #2a3a63;padding:10px 10px 0;margin-top:4px">Under map latency, D = 8, equal computation, seeds 6 to 10 (own scale)</div>` : '') + `<div class="rrow" data-i="${i}" tabindex="0" role="button"><span class="rn">${esc(r.r)}</span><span class="idea">${esc(r.idea)}</span><div class="bars"><div class="bar" style="width:${r.train / (si >= 0 && i >= si ? mxB : mxA) * 85}%;background:var(--acc)"><i>${r.train}</i></div><div class="bar" style="width:${r.test / (si >= 0 && i >= si ? mxB : mxA) * 85}%;background:#5f74ad"><i>${r.test}</i></div></div></div>`).join('');
+  const rowsEl = () => [...host.querySelectorAll('.rrow')];
+  const sel = i => { rowsEl().forEach((e, j) => e.classList.toggle('on', j === i)); const card = $('rdTitle').parentElement; card.classList.remove('fade'); void card.offsetWidth; card.classList.add('fade'); const r = R[i], d = det[r.r] || [r.idea, '', '']; $('rdTag').textContent = 'Round ' + r.r + ', program ' + r.prog; $('rdTitle').textContent = d[0]; $('rdText').textContent = d[1]; $('rdEq').textContent = d[2]; };
+  host.addEventListener('click', e => { const r = e.target.closest('.rrow'); if (r) sel(+r.dataset.i); });
+  host.addEventListener('keydown', e => { const r = e.target.closest('.rrow'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); sel(+r.dataset.i); } });
+  sel(R.findIndex(r => r.r === '4'));
+  const ioR = new IntersectionObserver(es => { if (es[0].isIntersecting) { host.classList.add('grow'); ioR.disconnect(); } }, { threshold: 0.2 }); ioR.observe(host);
+  const rules = [
+    ['R1', 'Weights', 'Max-weight with a starvation term over 0.5 s.', '\u03c9\u2096 = Q\u2096 (1 + \u2113\u2096 / 50)'],
+    ['R2\u2013R4', 'Lines', 'Find up to 16 backlog clusters, join every pair of the six heaviest, keep the four segments with the most covered weight per unit length, the previous line and a full sweep for dispersed backlog.', '\u03b8 = (u\u2080, v\u2080, W\u1d64, W\u1d65) in closed form'],
+    ['R5', 'Synthesized map', 'Fit the JPTA to a max-weight map of the 48 heaviest users with four warm-started AO iterations.', 'map \u2192 AO \u2192 \u03c4\u2099, \u03c6\u2099'],
+    ['R6', 'Demand prediction', 'Weight each user by its backlog plus the arrivals expected before the map goes live.', '(Q\u2096 + D\u03bb\u0302\u2096) log\u2082(1 + \u03b2\u2096N/4)'],
+    ['R7', 'Predictive map', 'Build a 96-user map from the R6 weights.', 'top-96 by R6 \u2192 subcarrier blocks'],
+    ['R8', 'Event trigger', 'Request a new map only when the weight profile has moved, or after 16 slots. Halves the number of maps, mostly through its 16-slot limit.', 'TV(w, w_last) > 0.2  or  16 slots']
+  ];
+  const card = r => `<div class="rule"><b>${r[0]}</b><span style="font-weight:600">${r[1]}</span><p>${r[2]}</p><div class="eq">${r[3]}</div></div>`;
+  $('rules').innerHTML = rules.slice(0, 3).map(card).join(''); $('rules2').innerHTML = rules.slice(3).map(card).join('');
+});
+
+// ---------- latency toy (closed loop) ----------
+safe('latency', () => {
+  const cv = $('ltCv'), sw = $('ltSw'), K = 24, NS = 12, P8 = 8;
+  let seed = 3, run = !RM;
+  function mk(sd) { const r = rng(sd); const lam = [], on = [], q = [], ew = []; for (let k = 0; k < K; k++) { lam.push(0.4 + r() * 1.2); on.push(r() < 0.6); q.push(0); ew.push(0); } const mu = lam.reduce((a, b) => a + b * 0.6, 0) / NS / 0.7; return { r, lam, on, q, ew, mu, cur: new Set(), nxt: null, pend: [], t: 0 }; }
+  function step(S, D, h) {
+    const { r, lam, on, q, ew } = S;
+    if (S.t % P8 === 0) { const w = q.map((x, k) => [x + h * ew[k], k]).sort((a, b) => b[0] - a[0]).slice(0, NS).map(a => a[1]); S.pend.push([S.t + D, new Set(w)]); }
+    while (S.pend.length && S.pend[0][0] <= S.t) S.cur = S.pend.shift()[1];
+    S.nxt = S.pend.length ? S.pend[S.pend.length - 1][1] : null;
+    for (let k = 0; k < K; k++) { if (on[k] && r() < 1 / 30) on[k] = false; else if (!on[k] && r() < 1 / 20) on[k] = true; const a = on[k] ? lam[k] * (0.5 + r()) : 0; q[k] = Math.max(0, q[k] - (S.cur.has(k) ? S.mu : 0)) + a; ew[k] = 0.85 * ew[k] + 0.15 * a; }
+    S.t++;
+  }
+  function mean(D, h) { let s = 0; for (let sd = 1; sd <= 8; sd++) { const S = mk(sd * 101 + seed); let a = 0; for (let t = 0; t < 3000; t++) { step(S, D, h); if (t > 200) a += S.q.reduce((x, y) => x + y, 0); } s += a / 2800; } return s / 8; }
+  let curve = [], S, here = 0, job = 0; const cache = {};
+  function stats(h) {
+    const base = curve[0][1], best = curve.reduce((a, b) => b[1] < a[1] ? b : a); here = curve[h][1];
+    $('ltErr').textContent = (here <= base ? '\u2212' : '+') + Math.abs(Math.round(100 * (here - base) / base)) + '%';
+    const near = curve.filter(p => p[1] <= best[1] * 1.005).map(p => p[0]); $('ltBest').textContent = near.length > 1 ? 'h = ' + Math.min(...near) + '\u2013' + Math.max(...near) : 'h = ' + best[0];
+    drawSw(h, here);
+  }
+  function sweep() {
+    const D = +$('ltD').value, h = +$('ltH').value, key = D + '|' + seed, my = ++job; $('ltDo').textContent = D + ' slots'; $('ltHo').textContent = h;
+    S = mk(seed); for (let i = 0; i < 240; i++) step(S, D, h);
+    if (cache[key]) { curve = cache[key]; stats(h); return; }
+    const acc = []; $('ltErr').textContent = '\u2026'; $('ltBest').textContent = 'computing';
+    const next = () => { if (my !== job) return; const x = acc.length; acc.push([x, mean(D, x)]); if (acc.length <= 20) setTimeout(next, 0); else { cache[key] = curve = acc; stats(+$('ltH').value); } };
+    setTimeout(next, 0);
+  }
+  function drawSw(h, here) {
+    const { c, w, h: H } = fit(sw); c.clearRect(0, 0, w, H);
+    const L = 40, R = w - 10, T = 10, B = H - 28; const ys = curve.map(p => p[1]); const lo = Math.min(...ys, here) * 0.98, hi = Math.max(...ys, here) * 1.02;
+    const X = x => L + (R - L) * x / 20, Y = y => B - (B - T) * (y - lo) / (hi - lo || 1);
+    if (!curve.length) return;
+    c.strokeStyle = '#1f2b47'; c.fillStyle = '#7d89aa'; c.font = '12px Inter, system-ui, sans-serif'; c.textAlign = 'center';
+    for (let x = 0; x <= 20; x += 4) { c.beginPath(); c.moveTo(X(x), T); c.lineTo(X(x), B); c.stroke(); c.fillText(x, X(x), B + 15); }
+    c.fillText('prediction horizon h [slots]', (L + R) / 2, B + 27);
+    c.save(); c.translate(11, (T + B) / 2); c.rotate(-Math.PI / 2); c.fillText('mean backlog', 0, 0); c.restore();
+    c.strokeStyle = '#5cc8ff'; c.lineWidth = 2; c.beginPath(); curve.forEach((p, i) => i ? c.lineTo(X(p[0]), Y(p[1])) : c.moveTo(X(p[0]), Y(p[1]))); c.stroke();
+    const D = +$('ltD').value; if (D <= 20) { c.strokeStyle = '#ffb067'; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(X(D), T); c.lineTo(X(D), B); c.stroke(); c.setLineDash([]); c.fillStyle = '#ffb067'; c.textAlign = X(D) > R - 80 ? 'right' : 'left'; c.fillText('LLM rule R6, h = D', X(D) + (X(D) > R - 80 ? -5 : 5), T + 12); }
+    const bst = curve.reduce((a, b) => b[1] < a[1] ? b : a); c.fillStyle = '#7be0a8'; c.beginPath(); c.arc(X(bst[0]), Y(bst[1]), 4, 0, 6.29); c.fill(); c.textAlign = 'center'; c.fillText('lowest here', X(bst[0]), Y(bst[1]) + 18);
+    c.fillStyle = '#ff6a3d'; c.beginPath(); c.arc(X(h), Y(here), 6, 0, 6.29); c.fill();
+  }
+  $('ltD').addEventListener('change', sweep); $('ltH').addEventListener('change', () => { const D = +$('ltD').value, h = +$('ltH').value; S = mk(seed); for (let i = 0; i < 240; i++) step(S, D, h); if (curve.length === 21) stats(h); });
+  ['ltD', 'ltH'].forEach(i => $(i).addEventListener('input', () => { $('ltDo').textContent = $('ltD').value + ' slots'; $('ltHo').textContent = $('ltH').value; }));
+  $('ltNew').addEventListener('click', () => { seed++; sweep(); });
+  $('ltPlay').addEventListener('click', () => { run = !run; $('ltPlay').classList.toggle('on', run); $('ltPlay').textContent = run ? 'Running' : 'Paused'; });
+  sweep();
+  const roSw = new ResizeObserver(() => { if (curve.length === 21) drawSw(+$('ltH').value, here); }); roSw.observe(sw); redraws.push(() => { if (curve.length === 21) drawSw(+$('ltH').value, here); });
+  let acc = 0;
+  loop(cv, (t, dt) => {
+    const D = +$('ltD').value, h = +$('ltH').value;
+    if (run) { acc += dt; while (acc > 160) { acc -= 160; step(S, D, h); } }
+    const { c, w, h: H } = fit(cv);
+    c.fillStyle = '#050913'; c.fillRect(0, 0, w, H);
+    const x0 = 16, x1 = w - 16, n = 32, sl = (x1 - x0) / n, ts = S.t;
+    for (let i = 0; i < n; i++) { const tt = ts - 8 + i; const isReq = tt % P8 === 0, live = (tt - D) % P8 === 0 && tt - D >= 0; c.fillStyle = i === 8 ? 'rgba(255,255,255,.35)' : 'rgba(255,255,255,.06)'; c.fillRect(x0 + i * sl + 1, 24, sl - 2, 12); if (isReq) { c.fillStyle = '#ff6a3d'; c.fillRect(x0 + i * sl + 1, 24, sl - 2, 5); } if (live) { c.fillStyle = '#5cc8ff'; c.fillRect(x0 + i * sl + 1, 31, sl - 2, 5); } }
+    c.font = '12px Inter, system-ui, sans-serif'; c.fillStyle = '#ff6a3d'; c.textAlign = 'left'; c.fillText('map requested', x0, 16); c.fillStyle = '#5cc8ff'; c.textAlign = 'right'; c.fillText('map goes live, D slots later', x1, 16); c.fillStyle = '#cfd7ec'; c.textAlign = 'center'; c.fillText('now', x0 + 8.5 * sl, 50);
+    const top = 74, base = H - 24, bw = (w - 32) / K, mx = Math.max(12, ...S.q);
+    for (let k = 0; k < K; k++) {
+      const x = 16 + k * bw + bw * 0.15, bi = bw * 0.7, hh = (base - top) * S.q[k] / mx;
+      c.fillStyle = S.cur.has(k) ? '#5cc8ff' : '#33456f'; c.fillRect(x, base - hh, bi, hh);
+      if (S.nxt && S.nxt.has(k)) { c.strokeStyle = '#ff6a3d'; c.lineWidth = 2; c.strokeRect(x - 1, top - 10, bi + 2, 4); }
+      c.fillStyle = S.on[k] ? '#7be0a8' : '#2a3656'; c.beginPath(); c.arc(x + bi / 2, base + 10, 3, 0, 6.29); c.fill();
+    }
+  });
+});
+
+// ---------- cap ----------
+safe('cap', () => {
+  const cv = $('cpCv'), M = 256, cap = M / 8;
+  ['cpS', 'cpN'].forEach(i => $(i).addEventListener('input', draw));
+  new ResizeObserver(draw).observe(cv); redraws.push(draw);
+  function draw() {
+    const { c, w, h } = fit(cv); const snr = 10 ** (+$('cpS').value / 10), n = +$('cpN').value;
+    $('cpSo').textContent = $('cpS').value + ' dB'; $('cpNo').textContent = n;
+    const r = k => k <= 0 ? 0 : k * Math.log2(1 + snr / k);
+    const L = 44, R = w - 14, T = 14, B = h - 36, rmax = r(M) * 1.05;
+    const X = k => L + (R - L) * k / M, Y = v => B - (B - T) * v / rmax;
+    c.clearRect(0, 0, w, h);
+    c.strokeStyle = '#1f2b47'; c.lineWidth = 1; c.fillStyle = '#7d89aa'; c.font = '12px Inter, system-ui, sans-serif';
+    for (let k = 0; k <= M; k += 64) { c.beginPath(); c.moveTo(X(k), T); c.lineTo(X(k), B); c.stroke(); c.textAlign = 'center'; c.fillText(k, X(k), B + 16); }
+    c.fillText('subcarrier groups given to the user', (L + R) / 2, B + 31);
+    c.save(); c.translate(14, (T + B) / 2); c.rotate(-Math.PI / 2); c.fillText('rate (relative)', 0, 0); c.restore();
+    // area own rate
+    c.fillStyle = 'rgba(255,106,61,.16)'; c.beginPath(); c.moveTo(X(0), B); for (let k = 0; k <= n; k++) c.lineTo(X(k), Y(r(k))); c.lineTo(X(n), B); c.fill();
+    c.strokeStyle = '#ff6a3d'; c.lineWidth = 2.5; c.beginPath(); for (let k = 0; k <= M; k++) k ? c.lineTo(X(k), Y(r(k))) : c.moveTo(X(k), Y(0)); c.stroke();
+    // cap line
+    c.setLineDash([5, 5]); c.strokeStyle = '#7be0a8'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(X(cap), T); c.lineTo(X(cap), B); c.stroke(); c.setLineDash([]);
+    c.fillStyle = '#7be0a8'; c.textAlign = 'left'; c.fillText('cap M/8', X(cap) + 6, T + 14);
+    if (n > cap) { c.fillStyle = 'rgba(123,224,168,.16)'; c.beginPath(); c.moveTo(X(cap), B); for (let k = cap; k <= n; k++) c.lineTo(X(k), Y(r(k - cap))); c.lineTo(X(n), B); c.fill(); c.strokeStyle = '#7be0a8'; c.lineWidth = 2.5; c.beginPath(); for (let k = cap; k <= n; k++) k > cap ? c.lineTo(X(k), Y(r(k - cap))) : c.moveTo(X(k), Y(0)); c.stroke();
+      const xm = X(n) + 10, yA = Y(r(n)), yC = Y(r(cap)); c.strokeStyle = '#ff6a3d'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(X(cap), yC); c.lineTo(X(n), yC); c.moveTo(xm - 4, yA); c.lineTo(xm, yA); c.lineTo(xm, yC); c.lineTo(xm - 4, yC); c.stroke(); c.textAlign = 'left'; c.textAlign = 'right'; c.fillStyle = '#ff6a3d'; c.fillText('\u2014 capped user: rate lost above the cap', R - 4, B - 30); c.fillStyle = '#7be0a8'; c.fillText('\u2014 another terminal: rate from the freed groups', R - 4, B - 12); c.textAlign = 'left'; }
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(X(n), Y(r(n)), 5, 0, 6.29); c.fill();
+    const extra = Math.max(0, n - cap), lost = r(n) - r(Math.min(n, cap)), gain = r(extra);
+    $('cpOwn').textContent = extra ? '\u2212' + Math.round(100 * lost / r(n)) + '%' : '0%';
+    $('cpOther').textContent = extra ? '+' + Math.round(100 * (gain - lost) / r(n)) + '%' : '\u2014';
+  }
+});
+
+// ---------- results chart ----------
+safe('results', () => {
+  const svg = $('chart'), tip = $('tip');
+  const ST = {
+    'LLM-RBF': ['#ff6a3d', 3.2, ''], 'LLM-lines': ['#ffb067', 2, '6 4'], 'JPTA-MW': ['#5cc8ff', 2, ''], 'Search-RBF': ['#3be3a0', 1.6, '3 3'],
+    'Static-RBF': ['#c58cff', 1.8, ''], 'BH-TTD': ['#c8cfdf', 1.4, '7 4'], 'BH-PS': ['#7d89aa', 1.4, '2 3'], 'Ideal': ['#ffffff', 1.2, '8 3 2 3']
+  };
+  const off = new Set();
+  const tabs = {
+    load: { arrow: true, x: 'Offered load [Gb/s]', lead: 'Throughput without a runtime limit, K = 120. A static rainbow barely exceeds beam hopping under hotspot traffic, while the rules designed by the LLM reach 1.7\u00d7 beam hopping and nearly match the tuned optimizer JPTA-MW.', note: 'Mean over 5 test seeds. The load is nominal. LLM-lines performs like Search-RBF with 14\u00d7 fewer evaluations, and an exact line wins in only 4% to 36% of the slots. The gap to Ideal is the price of a single RF chain. Data of the letter, Fig. 3a.', get: s => (F.load[s] || []).map(r => [r[0], r[1]]) },
+    K: { arrow: true, band: true, x: 'Number of users K', lead: 'More terminals, more pooled power. Adaptive rainbow schemes keep growing with K while beam hopping saturates.', note: '2.4 Gb/s load, 3 seeds, bands show \u00b11 std. dev. of JPTA-MW and LLM-RBF. Data of the letter, Fig. 3b.', get: s => (F.users[s] || []).map(r => [r[0], r[1], r[2]]) },
+    shape: { x: 'Share of users in hotspots', lead: 'Without hotspots a static line is enough. As traffic concentrates, it falls below beam hopping, and adaptation matters most.', note: '2.4 Gb/s load, design point 0.7. Data of the letter, Fig. 3c.', get: s => (F.shape[s] || []).map(r => [r[0], r[1]]) }
+  };
+  let tab = 'load';
+  const tb = { load: $('tLoad'), K: $('tK'), shape: $('tShape') };
+  Object.entries(tb).forEach(([k, b]) => b.addEventListener('click', () => { tab = k; kx = -1; Object.values(tb).forEach(x => x.classList.toggle('on', x === b)); morph = true; draw(); }));
+  $('legend').innerHTML = Object.entries(ST).map(([s, [c, , d]]) => `<button data-s="${s}" aria-pressed="true"><i style="background:${c}"></i>${s}</button>`).join('');
+  $('legend').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const s = b.dataset.s; off.has(s) ? off.delete(s) : off.add(s); b.classList.toggle('off', off.has(s)); b.setAttribute('aria-pressed', !off.has(s)); morph = true; draw(); });
+  let reveal = false, kx = -1, morph = false, mj = 0;
+  function draw() {
+    const T = tabs[tab]; $('resLead').textContent = T.lead; $('chartNote').textContent = T.note;
+    const w = svg.clientWidth, h = 400, L = 52, R = w - (w > 640 ? 104 : 16), Tp = 16, B = h - 46;
+    const series = Object.keys(ST).map(s => [s, T.get(s)]).filter(([, d]) => d.length);
+    const xs = series.flatMap(([, d]) => d.map(p => p[0])); const xmin = Math.min(...xs), xmax = Math.max(...xs); const ymax = 2.6;
+    const X = v => L + (R - L) * (v - xmin) / (xmax - xmin || 1), Y = v => B - (B - Tp) * v / ymax;
+    const xt = [...new Set(xs)].sort((a, b) => a - b);
+    let s = '';
+    for (let v = 0; v <= 2.5; v += 0.5) s += `<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1a2542"/><text x="${L - 8}" y="${Y(v) + 4}" fill="#7d89aa" font-size="12" text-anchor="end">${v.toFixed(1)}</text>`;
+    xt.forEach(v => s += `<text x="${X(v)}" y="${B + 18}" fill="#7d89aa" font-size="12" text-anchor="middle">${v}</text>`);
+    s += `<text x="${(L + R) / 2}" y="${B + 38}" fill="#9aa7c6" font-size="13" text-anchor="middle">${T.x}</text>`;
+    s += `<text x="14" y="${(Tp + B) / 2}" fill="#9aa7c6" font-size="13" text-anchor="middle" transform="rotate(-90 14 ${(Tp + B) / 2})">Throughput [Gb/s]</text>`;
+    s += `<g clip-path="url(#clipR)">`;
+    if (tab === 'shape') { const xd = X(0.7); s += `<line x1="${xd}" x2="${xd}" y1="${Tp}" y2="${B}" stroke="#9aa7c6" stroke-dasharray="4 4"/><text x="${xd + 6}" y="${Tp + 12}" fill="#9aa7c6" font-size="12.5">design</text>`; }
+    series.slice().reverse().forEach(([n, d]) => { if (off.has(n)) return; const [c, lw, da] = ST[n]; const pts = d.filter(p => p[1] != null).map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ');
+      s += `<polyline class="ln" data-n="${n}" points="${pts}" fill="none" stroke="${c}" stroke-width="${lw}" stroke-dasharray="${da}" stroke-linejoin="round"/>`;
+      d.forEach(p => { if (p[1] != null) s += `<circle data-n="${n}" cx="${X(p[0])}" cy="${Y(p[1])}" r="${n === 'LLM-RBF' ? 4 : 2.6}" fill="${c}"/>`; }); });
+    s += `</g>`;
+    if (T.band) ['JPTA-MW', 'LLM-RBF'].forEach(n => { if (off.has(n)) return; const d = T.get(n).filter(p => p[2] != null); if (!d.length) return; const up = d.map(p => `${X(p[0]).toFixed(1)},${Y(p[1] + p[2]).toFixed(1)}`), dn = d.slice().reverse().map(p => `${X(p[0]).toFixed(1)},${Y(p[1] - p[2]).toFixed(1)}`); s = `<polygon points="${up.concat(dn).join(' ')}" fill="${ST[n][0]}" opacity=".13" clip-path="url(#clipR)"/>` + s; });
+    if (w > 640) { const ends = series.filter(([n]) => !off.has(n)).map(([n, d]) => { const l = d.filter(p => p[1] != null).pop(); return [n, Y(l[1])]; }).sort((a, b) => a[1] - b[1]); for (let i = 1; i < ends.length; i++) if (ends[i][1] - ends[i - 1][1] < 14) ends[i][1] = ends[i - 1][1] + 14; ends.forEach(([n, y]) => s += `<text x="${R + 8}" y="${y + 4}" fill="${ST[n][0]}" font-size="12.5" font-weight="${n === 'LLM-RBF' ? 700 : 500}">${n}</text>`); }
+    // BH gain annotation at max x
+    const lx = xmax, gl = series.find(x => x[0] === 'LLM-RBF')?.[1].find(p => p[0] === lx), gb = series.find(x => x[0] === 'BH-PS')?.[1].find(p => p[0] === lx);
+    if (T.arrow && gl && gb && !off.has('LLM-RBF')) s += `<line x1="${X(lx) - 10}" x2="${X(lx) - 10}" y1="${Y(gb[1])}" y2="${Y(gl[1])}" stroke="#ff6a3d" stroke-width="1.5" marker-end="url(#ah)"/><text x="${X(lx) - 16}" y="${(Y(gb[1]) + Y(gl[1])) / 2 + 5}" fill="#ff6a3d" font-size="15" font-weight="700" text-anchor="end" font-family="Sora">${(gl[1] / gb[1]).toFixed(1)}\u00d7</text>`;
+    if (tab === 'load' && !off.has('Ideal') && !off.has('LLM-RBF')) { const xi = xt[xt.length - 2], pi = T.get('Ideal').find(p => p[0] === xi), pl = T.get('LLM-RBF').find(p => p[0] === xi); if (pi && pl) { const xx = X(xi) + 8; s += `<path d="M${xx - 4},${Y(pi[1])} H${xx} V${Y(pl[1])} H${xx - 4}" fill="none" stroke="#c9d3e8" stroke-width="1"/><text x="${xx - 10}" y="${Y(pi[1]) - 8}" fill="#c9d3e8" font-size="12.5" text-anchor="end" stroke="#050913" stroke-width="4" paint-order="stroke">${w > 640 ? 'gap to Ideal: price of one RF chain' : '1 RF chain'}</text>`; } }
+    s += `<defs><clipPath id="clipR"><rect x="0" y="0" height="${h}" width="${reveal && !RM ? 0 : w}">${reveal && !RM ? `<animate attributeName="width" from="0" to="${w}" dur="1.1s" fill="freeze" calcMode="spline" keySplines=".3 0 .2 1" keyTimes="0;1"/>` : ''}</rect></clipPath><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff6a3d"/></marker></defs>`;
+    s += `<line id="hv" x1="0" x2="0" y1="${Tp}" y2="${B}" stroke="#3d5287" opacity="0"/><rect x="${L}" y="${Tp}" width="${R - L}" height="${B - Tp}" fill="transparent" id="hit" tabindex="0" aria-label="Chart values, use left and right arrow keys"/>`;
+    const old = {}; svg.querySelectorAll('polyline.ln').forEach(pl => old[pl.dataset.n] = pl.getAttribute('points').split(' ').map(q => q.split(',').map(Number)));
+    svg.setAttribute('height', h); svg.innerHTML = s;
+    if (morph && !RM && Object.keys(old).length) {
+      const at = (pts, f) => { const k = f * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(k)), u = k - i; return pts.length < 2 ? pts[0][1] : pts[i][1] + (pts[i + 1][1] - pts[i][1]) * u; };
+      const items = [...svg.querySelectorAll('polyline.ln')].map(pl => { const nw = pl.getAttribute('points').split(' ').map(q => q.split(',').map(Number)); const o = old[pl.dataset.n]; const y0 = nw.map((p, i) => o ? at(o, i / Math.max(1, nw.length - 1)) : B); const cs = [...svg.querySelectorAll(`circle[data-n="${pl.dataset.n}"]`)]; return { pl, nw, y0, cs }; });
+      const t0 = performance.now(), my = ++mj;
+      const f = t => { if (my !== mj) return; const e = Math.min(1, (t - t0) / 600), q = e < .5 ? 4 * e ** 3 : 1 - ((-2 * e + 2) ** 3) / 2;
+        items.forEach(({ pl, nw, y0, cs }) => { const ys = nw.map((p, i) => y0[i] + (p[1] - y0[i]) * q); pl.setAttribute('points', nw.map((p, i) => p[0].toFixed(1) + ',' + ys[i].toFixed(1)).join(' ')); cs.forEach((c, i) => ys[i] != null && c.setAttribute('cy', ys[i])); });
+        if (e < 1) requestAnimationFrame(f); };
+      requestAnimationFrame(f);
+    }
+    morph = false;
+        const hit = svg.querySelector('#hit'), hv = svg.querySelector('#hv');
+    const show = ev => { const r = svg.getBoundingClientRect(); const mx = ev.clientX - r.left; let bx = xt[0]; xt.forEach(v => { if (Math.abs(X(v) - mx) < Math.abs(X(bx) - mx)) bx = v; });
+      hv.setAttribute('x1', X(bx)); hv.setAttribute('x2', X(bx)); hv.setAttribute('opacity', 1);
+      const rows = series.filter(([n]) => !off.has(n)).map(([n, d]) => [n, d.find(p => p[0] === bx)?.[1]]).filter(r => r[1] != null).sort((a, b) => b[1] - a[1]);
+      tip.innerHTML = `<b>${esc(T.x.split(' [')[0])}: ${bx}</b><br>` + rows.map(([n, v]) => `<span style="color:${ST[n][0]}">\u25cf</span> ${esc(n)} <b>${v.toFixed(2)}</b> Gb/s`).join('<br>');
+      tip.style.opacity = 1; tip.style.left = '0px'; const tw = tip.offsetWidth; const tx = Math.max(4, X(bx) + 14 + tw > w ? X(bx) - tw - 14 : X(bx) + 14); tip.style.left = tx + 'px'; tip.style.top = '20px'; };
+    hit.addEventListener('pointermove', show); hit.addEventListener('pointerdown', show);
+    hit.addEventListener('pointerleave', () => { tip.style.opacity = 0; hv.setAttribute('opacity', 0); });
+    hit.addEventListener('keydown', ev => { if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return; ev.preventDefault(); kx = Math.max(0, Math.min(xt.length - 1, (kx < 0 ? xt.length - 1 : kx) + (ev.key === 'ArrowRight' ? 1 : -1))); const r = svg.getBoundingClientRect(); show({ clientX: r.left + X(xt[kx]) }); });
+    hit.addEventListener('blur', () => { tip.style.opacity = 0; hv.setAttribute('opacity', 0); });
+    reveal = false;
+  }
+  const ioC = new IntersectionObserver(es => { if (es[0].isIntersecting) { reveal = true; draw(); ioC.disconnect(); } }, { threshold: 0.3 }); ioC.observe($('chartBox'));
+  let rq = 0; const roC = new ResizeObserver(() => { cancelAnimationFrame(rq); rq = requestAnimationFrame(draw); }); roC.observe($('chartBox')); redraws.push(draw);
+  // equal-computation table
+  const rows = P.loop || [], mx = Math.max(...rows.map(r => r[3]));
+  const mxA = Math.max(...rows.slice(0, 3).map(r => r[3])), mxB = Math.max(...rows.slice(3).map(r => r[3]));
+  document.querySelector('#loopTbl tbody').innerHTML = rows.map((r, i) => (i === 3 ? `<tr><td colspan="4" class="small" style="padding-top:18px;border-bottom:1px solid #2a3a63">Under map latency: D = 8, equal computation, seeds 6 to 10 (own scale)</td></tr>` : '') + `<tr class="${r[4] === 'llm' ? 'hl' : ''}"><td>${esc(r[0])}</td><td>${esc(r[1])}<span class="bt" style="width:${(r[3] / (i < 3 ? mxA : mxB) * 100).toFixed(0)}%;${i >= 3 && r[4] !== 'llm' ? 'background:#3d5a8a' : ''}"></span></td><td class="n">${r[2]}</td><td class="n">${r[3]}</td></tr>`).join('');
+});
+
+
+// ---------- Fig. 4 forest plot ----------
+safe('fig4', () => {
+  const F = P.fig4, svg = $('f4'), tip = $('f4tip'); if (!F || !svg) return;
+  const W = 900, H = 380, L = 190, R = 30, T = 34, B = 46, x0 = F.range[0], x1 = F.range[1];
+  const X = v => L + (v - x0) / (x1 - x0) * (W - L - R);
+  const cols = ['#7fb3ff', '#3d8bff', '#1f5fd6'], nS = F.schemes.length, rowH = (H - T - B) / nS;
+  let sel = -1, shown = false;
+  const draw = () => {
+    let g = '';
+    for (let v = x0; v <= x1; v += 10) g += `<line x1="${X(v)}" x2="${X(v)}" y1="${T - 8}" y2="${H - B}" stroke="${v === 0 ? '#9fb0d6' : '#1a2542'}" ${v === 0 ? 'stroke-dasharray="5 4"' : ''}/><text x="${X(v)}" y="${H - B + 20}" fill="#8a97b8" font-size="13" text-anchor="middle">${v > 0 ? '+' : ''}${v}%</text>`;
+    g += `<text x="${(L + W - R) / 2}" y="${H - 6}" fill="#8a97b8" font-size="13" text-anchor="middle">Delay change against JPTA-MW₈</text>`;
+    g += `<text x="${X(x0) + 4}" y="${T - 14}" fill="#59d18c" font-size="12.5">\u2190 less delay</text><text x="${X(x1) - 4}" y="${T - 14}" fill="#8a97b8" font-size="12.5" text-anchor="end">more delay \u2192</text>`;
+    F.schemes.forEach((s, i) => {
+      const yc = T + rowH * (i + 0.5), hi = s.hl;
+      if (hi) g += `<rect x="4" y="${yc - rowH / 2 + 3}" width="${W - 8}" height="${rowH - 6}" rx="8" fill="rgba(124,92,255,.10)"/>`;
+      g += `<text x="${L - 14}" y="${yc + 5}" fill="${hi ? '#fff' : '#c7d0e8'}" font-size="14.5" ${hi ? 'font-weight="700"' : ''} text-anchor="end">${esc(s.n)}</text>`;
+      F.loads.forEach((ld, j) => {
+        if (sel >= 0 && sel !== j) return;
+        const d = s.v[j], m = d[0], c = d[1], y = sel >= 0 ? yc : yc + (j - 1) * 11, sig = m + c < 0 || m - c > 0;
+        const a = shown ? 1 : 0, lo = X(m - c), hh = X(m + c);
+        g += `<g class="f4p" data-i="${i}" data-j="${j}" style="opacity:${a};transition:opacity .5s ${0.05 * (i * 3 + j)}s"><line x1="${lo}" x2="${hh}" y1="${y}" y2="${y}" stroke="${cols[j]}" stroke-width="${sel >= 0 ? 3 : 2}" stroke-linecap="round"/><circle cx="${X(m)}" cy="${y}" r="${sel >= 0 ? 7 : 5}" fill="${sig ? cols[j] : '#0b1222'}" stroke="${cols[j]}" stroke-width="2"/><rect x="${lo - 4}" y="${y - 6}" width="${hh - lo + 8}" height="12" fill="transparent"/>${sel >= 0 ? `<text x="${hh + 8}" y="${y + 4.5}" fill="#c7d0e8" font-size="12.5">${m.toFixed(1)} \u00b1 ${c.toFixed(1)}%</text>` : ''}</g>`;
+      });
+    });
+    g += `<g font-size="12.5">` + F.loads.map((ld, j) => `<circle cx="${L + j * 120}" cy="${T - 18 - 0}" r="0"/>`).join('') + `</g>`;
+    svg.innerHTML = g;
+  };
+  const lg = document.createElement('div'); lg.className = 'legend'; lg.style.margin = '0 0 8px';
+  lg.innerHTML = F.loads.map((ld, j) => `<span><i style="background:${cols[j]}"></i>${ld} Gb/s (${F.seeds[j]} seeds)</span>`).join('');
+  svg.parentElement.parentElement.insertBefore(lg, svg.parentElement);
+  draw();
+  const io = new IntersectionObserver(es => { if (es[0].isIntersecting && !shown) { shown = true; draw(); io.disconnect(); } }, { threshold: 0.25 });
+  if (RM) { shown = true; draw(); } else io.observe(svg);
+  const bs = [...$('f4seg').querySelectorAll('button')];
+  bs.forEach(b => b.addEventListener('click', () => { bs.forEach(o => o.classList.toggle('on', o === b)); sel = +b.dataset.l; draw(); }));
+  svg.addEventListener('mousemove', e => {
+    const p = e.target.closest('.f4p'); if (!p) { tip.style.opacity = 0; return; }
+    const s = F.schemes[+p.dataset.i], j = +p.dataset.j, d = s.v[j], sig = d[0] + d[1] < 0 || d[0] - d[1] > 0;
+    tip.innerHTML = `<b>${esc(s.n)}</b> at ${F.loads[j]} Gb/s<br>${d[0].toFixed(1)}% \u00b1 ${d[1].toFixed(1)}%<br><span class="mut">${sig ? 'interval excludes zero' : 'interval includes zero'}</span>`;
+    const r = svg.parentElement.getBoundingClientRect(); tip.style.left = (e.clientX - r.left + 14) + 'px'; tip.style.top = (e.clientY - r.top - 10) + 'px'; tip.style.opacity = 1;
+  });
+  svg.addEventListener('mouseleave', () => tip.style.opacity = 0);
+});
+
+// ---------- fresh instances ----------
+safe('fresh', () => {
+  const rows = P.fresh || [], orig = { '0': [154, 301], '5': [103, 477] };
+  const mx = Math.max(800, ...rows.flatMap(r => [r[3] || 0, r[5] || 0]));
+  const bar = (lo, hi, col, o) => lo == null ? `<div class="mut" style="font-size:13px;height:14px">results pending</div>` : `<div style="position:relative;height:14px;margin:4px 0"><div style="position:absolute;left:0;right:0;top:6px;height:2px;background:#1a2542"></div><div style="position:absolute;left:${lo / mx * 100}%;width:${Math.max(0.8, (hi - lo) / mx * 100)}%;top:2px;height:10px;border-radius:5px;background:${col}"></div><div style="position:absolute;left:${o / mx * 100}%;top:-1px;width:2px;height:16px;background:#fff"></div></div>`;
+  const pend = `<div class="mut" style="font-size:13px;margin:6px 0">Results pending</div>`;
+  $('fresh').innerHTML = rows.map(r => `<div style="margin:16px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14.5px"><span><span class="tag">Round ${esc(r[0])}</span>${esc(r[1])}</span><span class="mono mut" style="font-size:13px">${r[2] == null ? '' : r[2] + '\u2013' + r[3] + ' / ' + r[4] + '\u2013' + r[5]}</span></div>${r[2] == null ? pend : bar(r[2], r[3], 'var(--acc)', orig[r[0]][0]) + bar(r[4], r[5], '#5f74ad', orig[r[0]][1])}</div>`).join('') +
+    `<div class="small" style="display:flex;justify-content:space-between"><span>0</span><span>${mx} Mb</span></div><p class="note">White tick: the original program of that round (A in round 0, L in round 5).</p>`;
+});
+safe('progress', () => { const pr = $('prog'); const up = () => { const h = document.documentElement; pr.style.width = (100 * h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) + '%'; }; addEventListener('scroll', up, { passive: true }); up(); });
+safe('countup', () => { if (RM) return; const bs = [...document.querySelectorAll('#kpis b')]; bs.forEach(b => { const t = b.textContent, m = t.match(/[\d.]+/); if (!m) return; const v = +m[0]; if (!v) return; const dec = (m[0].split('.')[1] || '').length, t0 = performance.now() + 300; const f = n => { const e = Math.max(0, Math.min(1, (n - t0) / 1100)), q = 1 - (1 - e) ** 3; b.textContent = t.replace(m[0], (v * q).toFixed(dec)); if (e < 1) requestAnimationFrame(f); else b.textContent = t; }; requestAnimationFrame(f); }); });
+safe('aria', () => { document.querySelectorAll('canvas[aria-label]').forEach(c => c.setAttribute('role', 'img')); ['lmTau', 'cpOwn'].forEach(i => { const e = $(i); if (e) e.parentElement.parentElement.setAttribute('aria-live', 'polite'); });
+  const tabs = ['tLoad', 'tK', 'tShape'].map($); const sync = () => tabs.forEach(t => t.setAttribute('aria-selected', t.classList.contains('on'))); tabs.forEach(t => t.addEventListener('click', () => setTimeout(sync))); sync();
+  document.querySelectorAll('.seg').forEach(g => { if (g.getAttribute('role') === 'tablist') return; const bs = [...g.querySelectorAll('button')]; if (bs.length < 2) return; const sy = () => bs.forEach(b => b.setAttribute('aria-pressed', b.classList.contains('on'))); bs.forEach(b => b.addEventListener('click', () => setTimeout(sy))); sy(); }); });
+document.fonts && document.fonts.ready.then(() => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } }));
+}
+</script>
+</body>
+</html>
