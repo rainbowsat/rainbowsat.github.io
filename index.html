@@ -157,6 +157,26 @@ footer .wrap>.rbbar{flex-basis:100%;max-width:80px}footer .wrap>:nth-child(2){fl
 .powered{display:flex;align-items:center;gap:12px;padding:5px 12px;border:1px solid var(--line);border-radius:9px;background:#0a1124}.powered a{display:flex;opacity:.9;transition:opacity .2s}.powered a:hover{opacity:1}.powered img{display:block}.pdiv{width:1px;height:18px;background:var(--line)}
 .draft{background:#1c1408;border:1px solid #5a3a12;color:#f3c58a;font-size:13.5px;padding:8px 12px;border-radius:10px;display:inline-block}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+
+.brief{background:#070c18;border:1px solid var(--line);border-radius:16px;padding:18px 18px 14px;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13.5px;line-height:1.6;color:#dfe6fa}
+.brief .bh{display:flex;align-items:center;gap:6px;margin:-4px 0 12px;font:600 12.5px Inter,sans-serif;color:var(--mut)}
+.brief .bh i{width:9px;height:9px;border-radius:50%;background:#2a3a63;display:inline-block}
+.brief .bq{color:#ffd2c2;min-height:4.8em;white-space:pre-wrap}
+.brief .bq .cur{display:inline-block;width:.55em;background:var(--acc);animation:blink 1s steps(1) infinite;color:transparent}
+@keyframes blink{50%{opacity:0}}
+.brief ul{list-style:none;padding:0;margin:12px 0 0;font:14px/1.5 Inter,sans-serif;color:#c7d0e8}
+.brief li{display:flex;gap:10px;padding:6px 0;border-top:1px solid #141e36;opacity:.25;transform:translateX(-6px);transition:opacity .45s,transform .45s}
+.brief li.on{opacity:1;transform:none}
+.brief li b{color:var(--ink);min-width:118px;font-weight:600}
+.steps{display:grid;gap:10px}
+.step{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;padding:14px;border:1px solid var(--line);border-radius:14px;background:#0a1124;cursor:pointer;transition:border-color .3s,background .3s,transform .3s}
+.step .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 14px Sora,sans-serif;background:#16213d;color:#b9c6e6;transition:background .3s,color .3s}
+.step h4{margin:2px 0 4px;font:600 15.5px Inter,sans-serif;color:var(--ink)}
+.step p{margin:0;font-size:14.5px;color:#aeb9d6}
+.step.on{border-color:var(--acc);background:#141024;transform:translateX(4px)}
+.step.on .n{background:var(--acc);color:#fff}
+.bstats{display:flex;gap:26px;flex-wrap:wrap;margin:18px 0 0}
+.bstats div{font-size:13.5px;color:var(--mut)}.bstats b{display:block;font:700 26px Sora,sans-serif;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -272,9 +292,35 @@ footer .wrap>.rbbar{flex-basis:100%;max-width:80px}footer .wrap>:nth-child(2){fl
   <div id="loopWrap" style="margin-top:22px"><div class="stage scroll" style="padding:10px">
     <svg id="loopSvg" style="min-width:680px" viewBox="0 0 1000 300" role="img" aria-label="Design loop: brief to LLM to programs to verifier, scores back to the brief, then freeze and upload to on-board rules that pick a beam every slot"></svg>
   </div></div>
+
+  <h3 style="margin-top:40px">Inside one design round</h3>
+  <p class="mut" style="margin-top:0">The protocol uses a general-purpose LLM as a programmer, without fine-tuning or access to its internals, and other code-writing LLMs can take its place. It exchanges only briefs, code and scores.</p>
+  <div class="two" style="margin-top:14px;align-items:start" id="briefBox">
+    <div class="brief" aria-label="The round-0 design brief">
+      <div class="bh"><i></i><i></i><i></i><span style="margin-left:8px">design brief, round 0</span></div>
+      <div class="bq" id="bq" aria-hidden="true"></div>
+      <div class="sr" style="position:absolute;left:-9999px">&ldquo;You are an expert in satellite payload scheduling, phased arrays and queueing theory. [&hellip;] You will never be called in real time.&rdquo;</div>
+      <ul id="bList">
+        <li><b>Payload</b><span>The satellite payload and the bursty hotspot traffic</span></li>
+        <li><b>Physics</b><span>Lemma 1, the full-gain rainbow lines, with the beam width</span></li>
+        <li><b>Decision</b><span>The common allocator, the max-weight utility and a budget of eight candidates per slot</span></li>
+        <li><b>Onboard state</b><span>Backlogs, waiting ages, arrival rates, user directions and SNRs, and the previous line</span></li>
+        <li><b>The ask</b><span>Three diverse NumPy programs that return candidate lines with O(K&sup2;) operations and no learned parameters. From round 2 on, a candidate may also be a map</span></li>
+      </ul>
+    </div>
+    <div>
+      <div class="steps" id="bSteps">
+        <div class="step" data-i="0" tabindex="0" role="button"><span class="n">1</span><div><h4>The brief</h4><p>States the physics, the decision, the onboard state and, from round 1 on, the training scores of earlier programs.</p></div></div>
+        <div class="step" data-i="1" tabindex="0" role="button"><span class="n">2</span><div><h4>The LLM answers</h4><p>With Python programs and a rationale for each rule. The briefs contain no beam-control code.</p></div></div>
+        <div class="step" data-i="2" tabindex="0" role="button"><span class="n">3</span><div><h4>The verifier scores</h4><p>An exact simulator runs every program: K = 120 users, 4-s runs at 0.8 and 1.4 Gb/s, from round 2 on also at 2.0 Gb/s, on three training seeds disjoint from the test seeds.</p></div></div>
+        <div class="step" data-i="3" tabindex="0" role="button"><span class="n">4</span><div><h4>Freeze and upload</h4><p>Program I, the best in training, was frozen after round 4. The payload runs only the frozen rules, with no LLM in orbit.</p></div></div>
+      </div>
+      <div class="bstats"><div><b>7</b>rounds</div><div><b>90 min</b>of design</div><div><b>17</b>programs</div><div><b>0</b>LLM calls on board</div></div>
+    </div>
+  </div>
   <div class="two" style="margin-top:36px;align-items:start">
     <div>
-      <h3>Seven rounds, about 90 minutes, 17 programs</h3>
+      <h3>The design log, round by round</h3>
       <p class="mut">Backlog in Mb at 1.4 Gb/s, lower is better. Select a round to see what changed. Rounds 1 to 3 and 5b come from the full design log and are not printed in the letter.</p>
       <div class="legend"><span><i style="background:var(--acc)"></i>training seeds</span><span><i style="background:#5f74ad"></i>unseen test seeds</span></div>
       <div class="rounds" id="rounds"></div>
@@ -998,6 +1044,25 @@ safe('results', () => {
   document.querySelector('#loopTbl tbody').innerHTML = rows.map((r, i) => (i === 3 ? `<tr><td colspan="4" class="small" style="padding-top:18px;border-bottom:1px solid #2a3a63">Under map latency: D = 8, equal computation, seeds 6 to 10 (own scale)</td></tr>` : '') + `<tr class="${r[4] === 'llm' ? 'hl' : ''}"><td>${esc(r[0])}</td><td>${esc(r[1])}<span class="bt" style="width:${(r[3] / (i < 3 ? mxA : mxB) * 100).toFixed(0)}%;${i >= 3 && r[4] !== 'llm' ? 'background:#3d5a8a' : ''}"></span></td><td class="n">${r[2]}</td><td class="n">${r[3]}</td></tr>`).join('');
 });
 
+
+
+// ---------- design brief ----------
+safe('brief', () => {
+  const Q = '\u201cYou are an expert in satellite payload scheduling, phased arrays and queueing theory. [\u2026] You will never be called in real time.\u201d';
+  const bq = $('bq'), lis = [...document.querySelectorAll('#bList li')], st = [...document.querySelectorAll('#bSteps .step')];
+  let pin = -1, cur = 0, timer = 0;
+  const setStep = i => { cur = i; st.forEach((e, k) => e.classList.toggle('on', k === i)); };
+  const cycle = () => { clearInterval(timer); timer = setInterval(() => { if (pin < 0) setStep((cur + 1) % st.length); }, 2600); };
+  st.forEach((e, i) => { const go = () => { pin = i; setStep(i); clearInterval(timer); setTimeout(() => { pin = -1; cycle(); }, 9000); }; e.addEventListener('click', go); e.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } }); });
+  const done = () => { bq.textContent = Q; lis.forEach(l => l.classList.add('on')); setStep(0); };
+  if (RM) { done(); return; }
+  let started = false;
+  const io = new IntersectionObserver(es => { if (!es[0].isIntersecting || started) return; started = true; io.disconnect();
+    let n = 0; const tick = () => { n += 2; bq.innerHTML = esc(Q.slice(0, n)) + '<span class="cur">_</span>';
+      if (n < Q.length) setTimeout(tick, 22); else { bq.innerHTML = esc(Q) + '<span class="cur">_</span>'; lis.forEach((l, k) => setTimeout(() => l.classList.add('on'), 220 * k)); setTimeout(() => { setStep(0); cycle(); }, 220 * lis.length); } };
+    tick(); }, { threshold: 0.35 });
+  io.observe($('briefBox'));
+});
 
 // ---------- Fig. 4 forest plot ----------
 safe('fig4', () => {
