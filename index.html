@@ -169,7 +169,7 @@ footer .wrap>.rbbar{flex-basis:100%;max-width:80px}footer .wrap>:nth-child(2){fl
 </div></nav>
 
 <header id="hero">
-  <canvas id="heroCv" aria-label="Animation of a satellite whose subcarriers fan out as a rainbow over ground terminals in hotspots, each lit terminal sending data upward"></canvas>
+  <canvas id="heroCv" aria-label="Animation of a satellite with subcarriers that fan out as a rainbow over ground terminals in hotspots, each lit terminal sending data upward"></canvas>
   <div class="txt">
     <div class="byline"><span class="pill" id="status">Submitted to IEEE Wireless Communications Letters</span></div>
     <h1>Offline LLM-designed <span class="rb">rainbow</span> beamforming for wideband LEO satellite uplinks</h1>
@@ -183,7 +183,7 @@ footer .wrap>.rbbar{flex-basis:100%;max-width:80px}footer .wrap>:nth-child(2){fl
   <div>
     <span class="kick">The physics</span><h2>Beam squint, turned into a rainbow</h2>
     <p>A phase shifter applies the same phase at every frequency. Across a 1.4-GHz band, each subcarrier therefore points in a slightly different direction. This is beam squint, the classic enemy of wideband phased arrays.</p>
-    <p>True-time delays (TTDs) remove the squint, so every subcarrier hits the same spot. A <b>joint phase&ndash;time array</b> (JPTA) does the opposite. It sets the delays so that the squint grows on purpose, and the subcarriers of a single RF chain fan out over the whole field of view.</p>
+    <p>True-time delays (TTDs) remove the squint, and every subcarrier then hits the same spot. A <b>joint phase&ndash;time array</b> (JPTA) does the opposite. It sets the delays to make the squint grow on purpose, and the subcarriers of a single RF chain fan out over the whole field of view.</p>
     <p class="mut">Switch the payload and drag the band. Each colored lobe is one subcarrier group, from the lowest frequency in red to the highest in violet.</p>
   </div>
   <div class="stage">
@@ -218,8 +218,8 @@ footer .wrap>.rbbar{flex-basis:100%;max-width:80px}footer .wrap>:nth-child(2){fl
     </div>
     <div>
       <h2>Why the uplink wants a rainbow</h2>
-      <p>A ground terminal has a small, fixed power budget, so its rate is limited by power, not by bandwidth. <b>Beam hopping</b> lights one cell per slot, and every terminal outside it stays silent. The satellite then hears the power of only a few terminals.</p>
-      <p>A <b>rainbow</b> gives every subcarrier its own direction, so terminals across the whole footprint transmit at the same time and the received power grows with their number. A <b>static</b> line sweeps the area evenly, but LEO traffic piles up over cities. Most of its subcarriers then point where there is little backlog.</p>
+      <p>A ground terminal has a small, fixed power budget, and power, not bandwidth, limits its rate, not by bandwidth. <b>Beam hopping</b> lights one cell per slot, and every terminal outside it stays silent. The satellite then hears the power of only a few terminals.</p>
+      <p>A <b>rainbow</b> gives every subcarrier its own direction. Terminals across the whole footprint transmit at the same time and the received power grows with their number. A <b>static</b> line sweeps the area evenly, but LEO traffic piles up over cities. Most of its subcarriers then point where there is little backlog.</p>
       <p>The gain appears only when the rainbow <b>follows the queues</b>. That is the control problem this letter solves.</p>
     </div>
   </div>
@@ -268,7 +268,7 @@ footer .wrap>.rbbar{flex-basis:100%;max-width:80px}footer .wrap>:nth-child(2){fl
 
 <section class="band" id="design"><div class="wrap">
   <span class="kick">The control</span><h2>An LLM writes the rules on the ground. None runs in orbit</h2>
-  <p class="lead">An LLM on board would be far slower than a 10-ms slot. So the LLM works offline, as a programmer. It reads a short design brief, writes Python rules with a rationale for every constant, and a simulator scores them. The best program is frozen and uploaded. On board, the frozen rules propose a few beams per slot, and the payload keeps the one with the highest utility.</p>
+  <p class="lead">An LLM on board would be far slower than a 10-ms slot. The LLM therefore works offline, as a programmer. It reads a short design brief, writes Python rules with a rationale for every constant, and a simulator scores them. The best program is frozen and uploaded. On board, the frozen rules propose a few beams per slot, and the payload keeps the one with the highest utility.</p>
   <div id="loopWrap" style="margin-top:22px"><div class="stage scroll" style="padding:10px">
     <svg id="loopSvg" style="min-width:680px" viewBox="0 0 1000 300" role="img" aria-label="Design loop: brief to LLM to programs to verifier, scores back to the brief, then freeze and upload to on-board rules that pick a beam every slot"></svg>
   </div></div>
@@ -295,7 +295,7 @@ footer .wrap>.rbbar{flex-basis:100%;max-width:80px}footer .wrap>:nth-child(2){fl
 
 <section class="band alt" id="latency"><div class="wrap two" style="align-items:start">
   <div class="stick">
-    <h2>A map arrives late, so predict the demand</h2>
+    <h2>A map arrives late. Predict the demand</h2>
     <p>A full map needs an iterative synthesis that spans several slots. Requested in slot t, it is applied in slot t + D, with D = 8. By then, bursty terminals have switched ON or OFF, and a map built from today's backlog serves queues that are emptying and misses bursts that have just begun.</p>
     <p>Rule R6 weights each user by its backlog <b>plus the arrivals expected</b> before the map goes live, Q<sub>k</sub> + D&lambda;&#770;<sub>k</sub>. It is a look-ahead max-weight rule, and it costs no extra computation.</p>
     <p class="mut">Set the latency and the horizon. The live view shows which terminals each late map serves, and the curve below sweeps the horizon. A moderate horizon lowers the backlog, while a much longer one over-serves terminals that are about to switch OFF.</p>
@@ -314,7 +314,7 @@ footer .wrap>.rbbar{flex-basis:100%;max-width:80px}footer .wrap>:nth-child(2){fl
       <div><b id="ltBest">0</b><span>horizons within 0.5% of the lowest backlog</span></div>
       <div><b>475 vs. 477</b><span>letter, test backlog in Mb: tuned shorter horizon (MW-LA⋆) vs. h = D</span></div>
     </div>
-    <div class="note">Toy closed loop, not the letter's simulator: 24 ON/OFF terminals, a map serves 12 of them, refreshed every 8 slots, 70% load, 8 traffic draws per point. In the letter, MW-LA⋆, whose shorter horizon is tuned over 21 settings, slightly beats the LLM's h = D = 8 (test backlog 475 vs. 477 Mb), because the old map still serves part of the backlog during the latency. The LLM found the right idea without a tuning loop, but not the best constant.</div>
+    <div class="note">Toy closed loop, not the letter's simulator: 24 ON/OFF terminals, a map serves 12 of them, refreshed every 8 slots, 70% load, 8 traffic draws per point. In the letter, MW-LA⋆, with a shorter horizon tuned over 21 settings, slightly beats the LLM's h = D = 8 (test backlog 475 vs. 477 Mb), because the old map still serves part of the backlog during the latency. The LLM found the right idea without a tuning loop, but not the best constant.</div>
   </div>
 </div></section>
 
@@ -334,7 +334,7 @@ footer .wrap>.rbbar{flex-basis:100%;max-width:80px}footer .wrap>:nth-child(2){fl
   </div>
   <div>
     <h2>A per-user cap that a fresh LLM instance found</h2>
-    <p>A terminal splits its fixed power over its subcarriers. Its rate, n&thinsp;log&#8322;(1 + &beta;G/n) for n subcarriers, rises quickly and then flattens. A max-weight map sizes each block by queue weight, so a terminal with a huge backlog grabs subcarriers that add almost nothing.</p>
+    <p>A terminal splits its fixed power over its subcarriers. Its rate, n&thinsp;log&#8322;(1 + &beta;G/n) for n subcarriers, rises quickly and then flattens. A max-weight map sizes each block by queue weight, and a terminal with a huge backlog thus grabs subcarriers that add almost nothing.</p>
     <p>One fresh instance of the LLM, given only the design brief, capped every block at <b>M/8</b> and handed the rest to other terminals. When one terminal carries a large share of the load, the cap raises the throughput under overload by about a third, and it also improves a tuned conventional scheduler.</p>
     <p>MW-LA⋆ with the cap even beats LLM-RT-F, which refreshes its map less often, and the best controller found here combines the prediction of R6, with a shorter horizon, and the cap.</p>
     <p class="mut">Push the block size past the dashed cap line and compare what the user loses with what another terminal gains.</p>
@@ -358,7 +358,7 @@ footer .wrap>.rbbar{flex-basis:100%;max-width:80px}footer .wrap>:nth-child(2){fl
     <div class="stage chart" style="position:relative"><svg id="f4" viewBox="0 0 900 380" style="width:100%;display:block" role="img" aria-label="Forest plot of delay change against JPTA-MW8 with 95% confidence intervals"></svg><div class="tip" id="f4tip"></div></div>
     <p class="note">Delay change against JPTA-MW₈ at equal computation, mean and 95% confidence interval over the stable fresh seeds (10, 10 and 7 at 1.0, 1.2 and 1.4 Gb/s). Filled markers: the interval excludes zero. Left of zero is less delay.</p>
     <div style="margin-top:36px"><span class="tag">Fig. 4b</span><h3 style="margin:10px 0 6px">Prediction pays off once the map is stale</h3>
-    <p>Here a synthesis that takes D slots is requested every D slots and applied D slots later, so the computation is equal at every D. With a fresh map, the backlog is the best weight and predicted arrivals only add noise. Once the map is late by 8 slots or more, the expected arrivals catch bursts that a backlog-weighted map misses. The LLM's rule R6 looks ahead by h = D. It found the right idea without a parameter search, but not the best constant, since a shorter horizon h = D/2 does better at long latencies.</p>
+    <p>Here a synthesis that takes D slots is requested every D slots and applied D slots later, which keeps the computation equal at every D. With a fresh map, the backlog is the best weight and predicted arrivals only add noise. Once the map is late by 8 slots or more, the expected arrivals catch bursts that a backlog-weighted map misses. The LLM's rule R6 looks ahead by h = D. It found the right idea without a parameter search, but not the best constant, since a shorter horizon h = D/2 does better at long latencies.</p>
     <div class="legend" id="f4bLeg" style="margin:12px 0 8px"></div>
     <div class="stage chart" style="position:relative"><svg id="f4b" viewBox="0 0 900 360" style="width:100%;display:block" role="img" aria-label="Delay change against JPTA-MW_D versus the map latency D"></svg><div class="tip" id="f4btip"></div></div>
     <p class="note">Delay change against JPTA-MW<sub>D</sub> vs. the map latency D at 1.2 Gb/s, mean over the stable fresh seeds (10, and 6 at D = 32). Band: 95% confidence interval of R6. Below zero is less delay. Data of the letter, Fig. 4b.</p></div>
@@ -367,7 +367,7 @@ footer .wrap>.rbbar{flex-basis:100%;max-width:80px}footer .wrap>:nth-child(2){fl
   <div class="two" style="margin-top:48px;align-items:start">
     <div>
       <h3>Design loop and equal computation</h3>
-      <p>Backlog in Mb at 1.4 Gb/s, lower is better. The first three rows run without a runtime limit. From round 5 on, every map-based scheme gets one 96-user synthesis every 8 slots, applied 8 slots later (D = 8), and the test seeds are seeds 6 to 10, of which 7 and 10 overload the system, so these backlogs are not comparable with the rows above.</p>
+      <p>Backlog in Mb at 1.4 Gb/s, lower is better. The first three rows run without a runtime limit. From round 5 on, every map-based scheme gets one 96-user synthesis every 8 slots, applied 8 slots later (D = 8), and the test seeds are seeds 6 to 10, of which 7 and 10 overload the system. These backlogs are therefore not comparable with the rows above.</p>
       <div class="scroll"><table class="tbl" id="loopTbl"><thead><tr><th>Round</th><th>Program</th><th style="text-align:right">Train</th><th style="text-align:right">Test</th></tr></thead><tbody></tbody></table></div>
     </div>
     <div>
@@ -382,8 +382,8 @@ footer .wrap>.rbbar{flex-basis:100%;max-width:80px}footer .wrap>:nth-child(2){fl
 <section class="band" id="reproduce"><div class="wrap two">
   <div>
     <span class="kick">Reproduction</span><h2>Fresh LLM instances largely reproduce the design from the briefs alone</h2>
-    <p>The protocol exchanges only briefs, code and scores, so other models can take the designer's place. Three fresh instances each of the same LLM and of two smaller LLMs of its family received only the briefs, without simulator access (in round 5, also program I).</p>
-    <p>All of them wrote working programs. In round 0, all aimed their lines at backlog clusters, but the smaller LLMs wrote weaker programs, and one round of score feedback did not close this gap. In round 5, every instance of the same LLM and four of the six instances of the smaller LLMs rediscovered the demand prediction of R6. So the protocol does not hinge on one model size.</p>
+    <p>The protocol exchanges only briefs, code and scores, which lets other models take the designer's place. Three fresh instances each of the same LLM and of two smaller LLMs of its family received only the briefs, without simulator access (in round 5, also program I).</p>
+    <p>All of them wrote working programs. In round 0, all aimed their lines at backlog clusters, but the smaller LLMs wrote weaker programs, and one round of score feedback did not close this gap. In round 5, every instance of the same LLM and four of the six instances of the smaller LLMs rediscovered the demand prediction of R6. The protocol therefore does not hinge on one model size.</p>
     <p class="mut">Backlog ranges in Mb across instances, lower is better.</p>
   </div>
   <div class="stage" style="padding:20px">
@@ -397,7 +397,7 @@ footer .wrap>.rbbar{flex-basis:100%;max-width:80px}footer .wrap>:nth-child(2){fl
     <h2>The letter</h2>
     <p class="draft" id="draftNote"></p>
     <h3 style="margin-top:18px">Abstract</h3>
-    <p style="color:#c7d0e8">Rainbow beamforming turns beam squint into frequency&ndash;spatial diversity, so that one radio-frequency chain of a low-Earth-orbit (LEO) satellite can receive many power-limited uplink users at once. We prove that a joint phase&ndash;time array attains full gain on all subcarriers only along four-parameter &ldquo;rainbow lines&rdquo; and state when they are visible and how much true-time delay they need. Offline, a large language model (LLM) writes interpretable rules that adapt the beam to the queues and run on board without inference. They nearly match a tuned optimizer and, under map latency, lower the delay of a backlog-weighted map at equal computation, although a tuned look-ahead heuristic lowers it further. Fresh instances of the same LLM and of two smaller ones largely reproduce these rules from the design briefs alone, and one found a per-user subcarrier cap that raises the throughput when one terminal dominates the load.</p>
+    <p style="color:#c7d0e8">Rainbow beamforming turns beam squint into frequency&ndash;spatial diversity, which lets one radio-frequency chain of a low-Earth-orbit (LEO) satellite receive many power-limited uplink users at once. We prove that a joint phase&ndash;time array attains full gain on all subcarriers only along four-parameter &ldquo;rainbow lines&rdquo; and state when they are visible and how much true-time delay they need. Offline, a large language model (LLM) writes interpretable rules that adapt the beam to the queues and run on board without inference. They nearly match a tuned optimizer and, under map latency, lower the delay of a backlog-weighted map at equal computation, although a tuned look-ahead heuristic lowers it further. Fresh instances of the same LLM and of two smaller ones largely reproduce these rules from the design briefs alone, and one found a per-user subcarrier cap that raises the throughput when one terminal dominates the load.</p>
   </div>
   <div>
     <h3>Cite</h3>
@@ -586,7 +586,7 @@ safe('squint', () => {
       peaks.push(bestA);
     }
     const spread = (Math.max(...peaks) - Math.min(...peaks)) * 180 / Math.PI;
-    $('sqNote').textContent = mode === 'PS' ? `The subcarriers squint over ${spread.toFixed(1)}\u00b0, so the band edges miss a user at the steering angle.`
+    $('sqNote').textContent = mode === 'PS' ? `The subcarriers squint over ${spread.toFixed(1)}\u00b0, and the band edges miss a user at the steering angle.`
       : mode === 'TTD' ? `Delays align every subcarrier. Spread ${spread.toFixed(1)}\u00b0, one spot beam for the whole band.`
       : `The JPTA fans the subcarriers over ${spread.toFixed(0)}\u00b0. Each one is a full-gain beam toward its own users.`;
   }
@@ -797,7 +797,7 @@ safe('rounds', () => {
     '2': ['Maps enter', 'From round 2 a candidate may also be a map, a target direction per subcarrier realized by alternating optimization. The LLM aims subcarriers at cluster centres.', 'map = AO(targets = cluster centres)'],
     '3': ['Coarse and fine maps', 'With the exact allocator now in the verifier, the LLM combines a coarse cluster map with a fine per-user map.', 'U = \u03a3 Q\u2096 min{r\u0304\u2096, Q\u2096}'],
     '5b': ['Request maps only when demand moves', 'Program K adds the trigger R8 to L. It requests a new map only when the weight profile has moved by a total-variation distance of 0.2 since the last request, or after 16 slots, which halves the number of maps at a 1.6% throughput loss.', 'TV(w, w_last) > 0.2  or  16 slots'],
-    '5': ['Predict the demand the late map will meet', 'A fifth round gave the LLM a harness in which a map requested in slot t is usable from slot t + 8, with one synthesis per 8 slots. Program L weights each user by its backlog plus the arrivals expected before the map goes live (R6) and builds a 96-user map from these weights (R7). Its test seeds are seeds 6 to 10, so its backlog is not comparable with the rounds above.', '(Q\u2096 + D\u03bb\u0302\u2096) log\u2082(1 + \u03b2\u2096N/4),  D = 8'],
+    '5': ['Predict the demand the late map will meet', 'A fifth round gave the LLM a harness in which a map requested in slot t is usable from slot t + 8, with one synthesis per 8 slots. Program L weights each user by its backlog plus the arrivals expected before the map goes live (R6) and builds a 96-user map from these weights (R7). Its test seeds are seeds 6 to 10, and its backlog is therefore not comparable with the rounds above.', '(Q\u2096 + D\u03bb\u0302\u2096) log\u2082(1 + \u03b2\u2096N/4),  D = 8'],
     '4': ['Lines plus a 48-user map, frozen', 'Program I merges four line rules with a map for the 48 heaviest users. Program I, the best in training, was frozen after round 4.', 'R1\u2013R4 lines  +  R5 map(48 users, 4 AO iterations)']
   };
   const host = $('rounds');
