@@ -151,9 +151,10 @@ button:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
 
 pre{white-space:pre-wrap;word-break:break-word;background:#0a1124;border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto;font:13.5px/1.5 "JetBrains Mono",monospace;color:#dfe6fa;margin:0}
 .copyrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px}
-footer{border-top:1px solid var(--line);padding:32px max(5vw,16px);color:var(--mut);font-size:14px}
-footer .wrap{display:grid;gap:10px}
-.powered{display:flex;align-items:center;gap:12px;justify-self:start;margin-top:6px;padding:8px 16px 8px 8px;border:1px solid var(--line);border-radius:14px;background:#0a1124;color:#cfd7ec;font-size:14.5px}.powered b{color:var(--ink)}
+footer{border-top:1px solid var(--line);padding:16px max(5vw,16px) 18px;color:var(--mut);font-size:12.5px;line-height:1.45}
+footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
+footer .wrap>.rbbar{flex-basis:100%;max-width:80px}footer .wrap>:nth-child(2){flex-basis:100%}
+.powered{display:flex;align-items:center;gap:12px;justify-self:start;padding:3px 10px 3px 3px;border:1px solid var(--line);border-radius:9px;background:#0a1124;color:#cfd7ec;font-size:12.5px;gap:8px}.powered b{color:var(--ink)}
 .draft{background:#1c1408;border:1px solid #5a3a12;color:#f3c58a;font-size:13.5px;padding:8px 12px;border-radius:10px;display:inline-block}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 </style>
@@ -415,7 +416,7 @@ footer .wrap{display:grid;gap:10px}
 <footer><div class="wrap">
   <div class="rbbar" style="width:120px;border-radius:2px"></div>
   <div>Interactive demos illustrate the mechanisms of the letter. Quantitative results are those of the letter's simulations.</div>
-  <div class="powered"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><defs><linearGradient id="pwg" x1="0" x2="1"><stop offset="0" stop-color="#ff4d4d"/><stop offset=".25" stop-color="#ffb84d"/><stop offset=".5" stop-color="#4dff88"/><stop offset=".75" stop-color="#4db8ff"/><stop offset="1" stop-color="#b84dff"/></linearGradient></defs><rect x="0.5" y="0.5" width="33" height="33" rx="9" fill="#0c1430" stroke="#26345c"/><path d="M8 25 Q17 9 26 25" fill="none" stroke="url(#pwg)" stroke-width="2.4" stroke-linecap="round"/><rect x="14" y="7" width="6" height="5" rx="1.2" fill="#e8eeff"/><rect x="9" y="8.3" width="4" height="2.4" rx=".6" fill="#7fb3ff"/><rect x="21" y="8.3" width="4" height="2.4" rx=".6" fill="#7fb3ff"/></svg><span>Powered by <b>JuliaSpace LLC</b> and <b>Claude AI</b></span></div>
+  <div class="powered"><svg width="22" height="22" viewBox="0 0 34 34" aria-hidden="true"><defs><linearGradient id="pwg" x1="0" x2="1"><stop offset="0" stop-color="#ff4d4d"/><stop offset=".25" stop-color="#ffb84d"/><stop offset=".5" stop-color="#4dff88"/><stop offset=".75" stop-color="#4db8ff"/><stop offset="1" stop-color="#b84dff"/></linearGradient></defs><rect x="0.5" y="0.5" width="33" height="33" rx="9" fill="#0c1430" stroke="#26345c"/><path d="M8 25 Q17 9 26 25" fill="none" stroke="url(#pwg)" stroke-width="2.4" stroke-linecap="round"/><rect x="14" y="7" width="6" height="5" rx="1.2" fill="#e8eeff"/><rect x="9" y="8.3" width="4" height="2.4" rx=".6" fill="#7fb3ff"/><rect x="21" y="8.3" width="4" height="2.4" rx=".6" fill="#7fb3ff"/></svg><span>Powered by <b>JuliaSpace LLC</b> and <b>Claude AI</b></span></div>
   <div>&copy; 2026 <b style="color:var(--ink)" id="fAuthor">Jalal Jalali</b>, JuliaSpace LLC, Chicago, IL, USA.</div>
 </div></footer>
 
