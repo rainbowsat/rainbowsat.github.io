@@ -154,7 +154,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#0a1124;border:1px sol
 footer{border-top:1px solid var(--line);padding:16px max(5vw,16px) 18px;color:var(--mut);font-size:12.5px;line-height:1.45}
 footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
 footer .wrap>.rbbar{flex-basis:100%;max-width:80px}footer .wrap>:nth-child(2){flex-basis:100%}
-.powered{display:flex;align-items:center;gap:12px;justify-self:start;padding:3px 10px 3px 3px;border:1px solid var(--line);border-radius:9px;background:#0a1124;color:#cfd7ec;font-size:12.5px;gap:8px}.powered b{color:var(--ink)}
+.powered{display:flex;align-items:center;gap:12px;padding:5px 12px;border:1px solid var(--line);border-radius:9px;background:#0a1124}.powered a{display:flex;opacity:.9;transition:opacity .2s}.powered a:hover{opacity:1}.powered img{display:block}.pdiv{width:1px;height:18px;background:var(--line)}
 .draft{background:#1c1408;border:1px solid #5a3a12;color:#f3c58a;font-size:13.5px;padding:8px 12px;border-radius:10px;display:inline-block}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 </style>
@@ -416,7 +416,7 @@ footer .wrap>.rbbar{flex-basis:100%;max-width:80px}footer .wrap>:nth-child(2){fl
 <footer><div class="wrap">
   <div class="rbbar" style="width:120px;border-radius:2px"></div>
   <div>Interactive demos illustrate the mechanisms of the letter. Quantitative results are those of the letter's simulations.</div>
-  <div class="powered"><svg width="22" height="22" viewBox="0 0 34 34" aria-hidden="true"><defs><linearGradient id="pwg" x1="0" x2="1"><stop offset="0" stop-color="#ff4d4d"/><stop offset=".25" stop-color="#ffb84d"/><stop offset=".5" stop-color="#4dff88"/><stop offset=".75" stop-color="#4db8ff"/><stop offset="1" stop-color="#b84dff"/></linearGradient></defs><rect x="0.5" y="0.5" width="33" height="33" rx="9" fill="#0c1430" stroke="#26345c"/><path d="M8 25 Q17 9 26 25" fill="none" stroke="url(#pwg)" stroke-width="2.4" stroke-linecap="round"/><rect x="14" y="7" width="6" height="5" rx="1.2" fill="#e8eeff"/><rect x="9" y="8.3" width="4" height="2.4" rx=".6" fill="#7fb3ff"/><rect x="21" y="8.3" width="4" height="2.4" rx=".6" fill="#7fb3ff"/></svg><span>Powered by <b>JuliaSpace LLC</b> and <b>Claude AI</b></span></div>
+  <div class="powered"><a href="https://www.juliaspace.com" target="_blank" rel="noopener" title="JuliaSpace LLC"><img src="assets/juliaspace-logo.png" alt="JuliaSpace LLC" width="15" height="24"></a><span class="pdiv" aria-hidden="true"></span><a href="https://claude.ai" target="_blank" rel="noopener" title="Claude AI"><img src="assets/claude.svg" alt="Claude AI" width="22" height="22"></a></div>
   <div>&copy; 2026 <b style="color:var(--ink)" id="fAuthor">Jalal Jalali</b>, JuliaSpace LLC, Chicago, IL, USA.</div>
 </div></footer>
 
