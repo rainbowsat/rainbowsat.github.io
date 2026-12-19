@@ -177,6 +177,17 @@ footer .wrap>.rbbar{flex-basis:100%;max-width:80px}footer .wrap>:nth-child(2){fl
 .step.on .n{background:var(--acc);color:#fff}
 .bstats{display:flex;gap:26px;flex-wrap:wrap;margin:18px 0 0}
 .bstats div{font-size:13.5px;color:var(--mut)}.bstats b{display:block;font:700 26px Sora,sans-serif;color:var(--ink)}
+
+.msg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:22px;counter-reset:m}
+@media(max-width:960px){.msg{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.msg{grid-template-columns:minmax(0,1fr)}}
+.msg a{display:block;text-decoration:none;color:inherit;padding:18px;border:1px solid var(--line);border-radius:16px;background:#0a1124;transition:border-color .25s,transform .25s}
+.msg a:hover{border-color:var(--acc);transform:translateY(-3px)}
+.msg a::before{counter-increment:m;content:counter(m);display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;font:700 14px Sora,sans-serif;margin-bottom:10px}
+.msg h3{margin:0 0 6px;font-size:17px}.msg p{margin:0;font-size:14.5px;color:#aeb9d6}.msg span{display:block;margin-top:10px;font-size:13px;color:var(--acc2)}
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px 22px;margin:14px 0 6px;font-size:14px;color:#aeb9d6}
+.gl b{color:var(--ink);font-weight:600}
+details.glw{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:10px 16px;background:#0a1124}
+details.glw summary{cursor:pointer;font-weight:600;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -184,7 +195,7 @@ footer .wrap>.rbbar{flex-basis:100%;max-width:80px}footer .wrap>:nth-child(2){fl
 <nav aria-label="Sections"><div id="prog"></div><div class="in">
   <b><span class="rb">Rainbow</span> uplink</b>
   <div class="scroll" id="navlinks">
-    <a href="#squint">Squint</a><a href="#uplink">Uplink</a><a href="#lemma">Rainbow line</a><a href="#pooling">Pooling</a><a href="#design">LLM design</a><a href="#latency">Latency</a><a href="#cap">Cap</a><a href="#results">Results</a><a href="#reproduce">Reproduce</a><a href="#paper">Paper</a>
+    <a href="#message">Message</a><a href="#squint">Squint</a><a href="#uplink">Uplink</a><a href="#lemma">Rainbow line</a><a href="#pooling">Pooling</a><a href="#design">LLM design</a><a href="#latency">Latency</a><a href="#cap">Cap</a><a href="#results">Results</a><a href="#reproduce">Reproduce</a><a href="#paper">Paper</a>
   </div>
 </div></nav>
 
@@ -198,6 +209,17 @@ footer .wrap>.rbbar{flex-basis:100%;max-width:80px}footer .wrap>:nth-child(2){fl
     <div class="kpis" id="kpis"></div>
   </div>
 </header>
+
+<section class="band" id="message"><div class="wrap">
+  <span class="kick">The message in one minute</span><h2>Four ideas carry the whole paper</h2>
+  <div class="msg">
+    <a href="#uplink"><h3>One radio, many terminals</h3><p>Ground terminals have little power. When the satellite spreads its subcarriers like a rainbow, many terminals transmit at once and their power adds up.</p><span>See the uplink demo</span></a>
+    <a href="#lemma"><h3>Every perfect rainbow is a straight line</h3><p>A beam that keeps full gain on every subcarrier is a straight line set by four numbers. Inside the service area it needs at most 9.4 ns of delay hardware.</p><span>Drag the line</span></a>
+    <a href="#design"><h3>An LLM writes the rules on the ground</h3><p>The rainbow must follow the traffic. An LLM writes short, readable rules offline, a simulator checks them, and the satellite runs the frozen rules with no LLM on board.</p><span>See one design round</span></a>
+    <a href="#results"><h3>The rules work, and others can redo them</h3><p>The rules reach 1.7&times; the throughput of beam hopping and nearly match a tuned optimizer. Fresh and smaller LLMs largely rediscover them from the briefs alone.</p><span>Explore the results</span></a>
+  </div>
+</div></section>
+
 
 <section class="band" id="squint"><div class="wrap two">
   <div>
@@ -217,7 +239,7 @@ footer .wrap>.rbbar{flex-basis:100%;max-width:80px}footer .wrap>:nth-child(2){fl
       <label class="ctrl" id="sqWrow"><span>Spread W</span><input id="sqW" type="range" min="-1" max="1" step="0.01" value="0.6"><output id="sqWo"></output></label>
     </div>
     <div class="note" id="sqNote"></div>
-    <div class="note">Illustration with a 64-element linear array and 11 subcarrier groups. The letter's payload is a 16&times;16 planar array with 256 groups.</div>
+    <div class="note">Illustration with a 64-element linear array and 11 subcarrier groups. The paper's payload is a 16&times;16 planar array with 256 groups.</div>
   </div>
 </div></section>
 
@@ -238,20 +260,20 @@ footer .wrap>.rbbar{flex-basis:100%;max-width:80px}footer .wrap>:nth-child(2){fl
     </div>
     <div>
       <h2>Why the uplink wants a rainbow</h2>
-      <p>A ground terminal has a small, fixed power budget, and power, not bandwidth, limits its rate, not by bandwidth. <b>Beam hopping</b> lights one cell per slot, and every terminal outside it stays silent. The satellite then hears the power of only a few terminals.</p>
+      <p>A ground terminal has a small, fixed power budget, and power, not bandwidth, limits its rate. <b>Beam hopping</b> lights one cell per slot, and every terminal outside it stays silent. The satellite then hears the power of only a few terminals.</p>
       <p>A <b>rainbow</b> gives every subcarrier its own direction. Terminals across the whole footprint transmit at the same time and the received power grows with their number. A <b>static</b> line sweeps the area evenly, but LEO traffic piles up over cities. Most of its subcarriers then point where there is little backlog.</p>
-      <p>The gain appears only when the rainbow <b>follows the queues</b>. That is the control problem this letter solves.</p>
+      <p>The gain appears only when the rainbow <b>follows the queues</b>. That is the control problem the paper solves.</p>
     </div>
   </div>
 </div></section>
 
 <section class="band" id="lemma"><div class="wrap two">
   <div>
-    <h2>Every full-gain beam is a four-parameter line</h2>
-    <p>Lemma 1 proves that a single-RF-chain JPTA reaches the full array gain <i>N</i> on <b>all</b> subcarriers only when the delays and phases are linear across the array. The subcarriers then lie on a straight <b>rainbow line</b> in spatial frequency, which wraps around the torus [&minus;1,1)&sup2;.</p>
+    <h2>Every full-gain beam is a straight line set by four numbers</h2>
+    <p><b>The rainbow-line rule.</b> The paper proves that a phase&ndash;time array with one radio chain reaches the full array gain <i>N</i> on <b>all</b> subcarriers only when its delays and phases grow linearly across the array. The subcarriers then point along a straight <b>rainbow line</b> on the map of directions below, a line that wraps around at the map's edges. Subcarrier m, at relative frequency x<sub>m</sub> between &minus;1 and 1, points to:</p>
     <div class="eq">p<sub>m</sub> &equiv; u<sub>0</sub> + x<sub>m</sub>W<sub>u</sub>,&nbsp; q<sub>m</sub> &equiv; v<sub>0</sub> + x<sub>m</sub>W<sub>v</sub> &nbsp;(mod 2)</div>
     <p>&theta; = (u<sub>0</sub>, v<sub>0</sub>, W<sub>u</sub>, W<sub>v</sub>) is the whole design. <b>Drag the two handles</b> on the map. W = 0 is the squinting phase-shifter beam, a short line is a focused rainbow, and a long line wraps and sweeps the whole sky.</p>
-    <p>Corollary 1 adds the hardware cost. A segment that stays inside a disk of radius &rho;(1 &minus; B/2f<sub>c</sub>) keeps every subcarrier visible and needs a TTD range of at most &radic;2&thinsp;&rho;(N<sub>x</sub>&minus;1)/B.</p>
+    <p><b>The hardware cost.</b> A line that stays inside the service area, drawn as the dashed disk, keeps every subcarrier pointed at a visible direction. It then needs at most <b>9.4 ns</b> of true-time delay. In general, a line inside a disk of radius &rho;(1 &minus; B/2f<sub>c</sub>) needs a delay range of at most &radic;2&thinsp;&rho;(N<sub>x</sub>&minus;1)/B.</p>
     <div class="seg" role="group" aria-label="Presets" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:440px">
       <button id="lmPS">Phase-shifter beam</button><button id="lmTTD">TTD spot beam</button><button id="lmSeg" class="on">Hotspot segment</button><button id="lmWrap">Full sweep</button>
     </div>
@@ -263,7 +285,7 @@ footer .wrap>.rbbar{flex-basis:100%;max-width:80px}footer .wrap>:nth-child(2){fl
       <div><b id="lmVis">0</b><span>subcarriers at full gain in the visible disk</span></div>
       <div><b id="lmTh" class="mono" style="font-size:13px;white-space:nowrap">&nbsp;</b><span>&theta; = (u&#8320;, v&#8320;, W&#7524;, W&#7525;)</span></div>
     </div>
-    <div class="note">Drag the handles, or focus the map and use the arrow keys (Shift moves the end handle). Exact gain of Lemma 1 for a 16&times;16 array, f<sub>c</sub> = 14 GHz, B = 1.4 GHz, 64 of 256 subcarrier groups drawn. Brightness is the best gain over the subcarriers, hue is the subcarrier that achieves it.</div>
+    <div class="note">Drag the handles, or focus the map and use the arrow keys (Shift moves the end handle). Exact array gain for a 16&times;16 array, f<sub>c</sub> = 14 GHz, B = 1.4 GHz, 64 of 256 subcarrier groups drawn. Brightness is the best gain over the subcarriers, hue is the subcarrier that achieves it.</div>
   </div>
 </div></section>
 
@@ -282,7 +304,7 @@ footer .wrap>.rbbar{flex-basis:100%;max-width:80px}footer .wrap>:nth-child(2){fl
   </div>
   <div class="ctrls" style="max-width:720px"><label class="ctrl"><span>Subcarrier</span><input id="poM" type="range" min="0" max="255" step="1" value="255" aria-label="Subcarrier group shown in both slots"><output id="poMo">auto</output></label>
     <div class="seg"><button id="poPlay" class="on" aria-label="Play or pause the subcarrier sweep">❚❚ Pause sweep</button></div></div>
-  <p class="note">Dot area grows with the user's backlog. Bright dots receive at least a tenth of the full gain. Colored points mark where each subcarrier group points, with opacity set by its gain. Data from Fig. 2 of the letter (seed 1).</p>
+  <p class="note">Dot area grows with the user's backlog. Bright dots receive at least a tenth of the full gain. Colored points mark where each subcarrier group points, with opacity set by its gain. A snapshot from the paper's simulator.</p>
   <p style="margin-top:18px">Every terminal that transmits adds its own power. The map spreads partial gain over the users who hold most of the backlog, while the line, despite its full gain, reaches less than a third of it. The LLM reasoned exactly this when it added a map to its line candidates.</p>
 </div></section>
 
@@ -302,7 +324,7 @@ footer .wrap>.rbbar{flex-basis:100%;max-width:80px}footer .wrap>:nth-child(2){fl
       <div class="sr" style="position:absolute;left:-9999px">&ldquo;You are an expert in satellite payload scheduling, phased arrays and queueing theory. [&hellip;] You will never be called in real time.&rdquo;</div>
       <ul id="bList">
         <li><b>Payload</b><span>The satellite payload and the bursty hotspot traffic</span></li>
-        <li><b>Physics</b><span>Lemma 1, the full-gain rainbow lines, with the beam width</span></li>
+        <li><b>Physics</b><span>The rainbow-line rule for full-gain beams, with the beam width</span></li>
         <li><b>Decision</b><span>The common allocator, the max-weight utility and a budget of eight candidates per slot</span></li>
         <li><b>Onboard state</b><span>Backlogs, waiting ages, arrival rates, user directions and SNRs, and the previous line</span></li>
         <li><b>The ask</b><span>Three diverse NumPy programs that return candidate lines with O(K&sup2;) operations and no learned parameters. From round 2 on, a candidate may also be a map</span></li>
@@ -312,8 +334,8 @@ footer .wrap>.rbbar{flex-basis:100%;max-width:80px}footer .wrap>:nth-child(2){fl
       <div class="steps" id="bSteps">
         <div class="step" data-i="0" tabindex="0" role="button"><span class="n">1</span><div><h4>The brief</h4><p>States the physics, the decision, the onboard state and, from round 1 on, the training scores of earlier programs.</p></div></div>
         <div class="step" data-i="1" tabindex="0" role="button"><span class="n">2</span><div><h4>The LLM answers</h4><p>With Python programs and a rationale for each rule. The briefs contain no beam-control code.</p></div></div>
-        <div class="step" data-i="2" tabindex="0" role="button"><span class="n">3</span><div><h4>The verifier scores</h4><p>An exact simulator runs every program: K = 120 users, 4-s runs at 0.8 and 1.4 Gb/s, from round 2 on also at 2.0 Gb/s, on three training seeds disjoint from the test seeds.</p></div></div>
-        <div class="step" data-i="3" tabindex="0" role="button"><span class="n">4</span><div><h4>Freeze and upload</h4><p>Program I, the best in training, was frozen after round 4. The payload runs only the frozen rules, with no LLM in orbit.</p></div></div>
+        <div class="step" data-i="2" tabindex="0" role="button"><span class="n">3</span><div><h4>The verifier scores</h4><p>An exact simulator runs every program: K = 120 users, 4-s runs at 0.8 and 1.4 Gb/s, from round 2 on also at 2.0 Gb/s, on three random training scenarios, separate from the test scenarios.</p></div></div>
+        <div class="step" data-i="3" tabindex="0" role="button"><span class="n">4</span><div><h4>Freeze and upload</h4><p>The best program in training was frozen after round 4. The payload runs only the frozen rules, with no LLM in orbit.</p></div></div>
       </div>
       <div class="bstats"><div><b>7</b>rounds</div><div><b>90 min</b>of design</div><div><b>17</b>programs</div><div><b>0</b>LLM calls on board</div></div>
     </div>
@@ -321,8 +343,8 @@ footer .wrap>.rbbar{flex-basis:100%;max-width:80px}footer .wrap>:nth-child(2){fl
   <div class="two" style="margin-top:36px;align-items:start">
     <div>
       <h3>The design log, round by round</h3>
-      <p class="mut">Backlog in Mb at 1.4 Gb/s, lower is better. Select a round to see what changed. Rounds 1 to 3 and 5b come from the full design log and are not printed in the letter.</p>
-      <div class="legend"><span><i style="background:var(--acc)"></i>training seeds</span><span><i style="background:#5f74ad"></i>unseen test seeds</span></div>
+      <p class="mut">Backlog in Mb at 1.4 Gb/s, lower is better. Select a round to see what changed. Rounds 1 to 3 and 5b come from the full design log and are not printed in the paper.</p>
+      <div class="legend"><span><i style="background:var(--acc)"></i>training scenarios</span><span><i style="background:#5f74ad"></i>unseen test scenarios</span></div>
       <div class="rounds" id="rounds"></div>
     </div>
     <div class="stage" style="padding:20px">
@@ -333,9 +355,9 @@ footer .wrap>.rbbar{flex-basis:100%;max-width:80px}footer .wrap>:nth-child(2){fl
     </div>
   </div>
   <h3 style="margin-top:40px">The frozen rules</h3>
-  <p class="mut" style="margin-bottom:0">Program I (LLM-RBF), frozen after round 4, without a runtime limit</p>
+  <p class="mut" style="margin-bottom:0">The <b>LLM rules</b>, frozen after round 4, assuming a map can be computed in every slot</p>
   <div class="rules" id="rules"></div>
-  <p class="mut" style="margin:22px 0 0">Round 5, under map latency: programs L (LLM-RT-P, rules R6 and R7) and K (LLM-RT-E, rules R6 to R8)</p>
+  <p class="mut" style="margin:22px 0 0">Round 5, when maps arrive late: the <b>LLM prediction</b> rules R6 and R7, and the <b>LLM prediction + trigger</b> rules R6 to R8</p>
   <div class="rules" id="rules2"></div>
 </div></section>
 
@@ -358,9 +380,9 @@ footer .wrap>.rbbar{flex-basis:100%;max-width:80px}footer .wrap>:nth-child(2){fl
     <div class="read">
       <div><b id="ltErr">0</b><span>mean backlog vs. no prediction (h = 0)</span></div>
       <div><b id="ltBest">0</b><span>horizons within 0.5% of the lowest backlog</span></div>
-      <div><b>475 vs. 477</b><span>letter, test backlog in Mb: tuned shorter horizon (MW-LA⋆) vs. h = D</span></div>
+      <div><b>475 vs. 477</b><span>paper, backlog in Mb on unseen test traffic: tuned look-ahead with a shorter horizon vs. the LLM's h = D</span></div>
     </div>
-    <div class="note">Toy closed loop, not the letter's simulator: 24 ON/OFF terminals, a map serves 12 of them, refreshed every 8 slots, 70% load, 8 traffic draws per point. In the letter, MW-LA⋆, with a shorter horizon tuned over 21 settings, slightly beats the LLM's h = D = 8 (test backlog 475 vs. 477 Mb), because the old map still serves part of the backlog during the latency. The LLM found the right idea without a tuning loop, but not the best constant.</div>
+    <div class="note">Toy closed loop, not the paper's simulator: 24 ON/OFF terminals, a map serves 12 of them, refreshed every 8 slots, 70% load, 8 traffic draws per point. In the paper, a tuned look-ahead scheduler, with a shorter horizon chosen from 21 settings, slightly beats the LLM's h = D = 8 (test backlog 475 vs. 477 Mb), because the old map still serves part of the backlog during the latency. The LLM found the right idea without a tuning loop, but not the best constant.</div>
   </div>
 </div></section>
 
@@ -372,48 +394,67 @@ footer .wrap>.rbbar{flex-basis:100%;max-width:80px}footer .wrap>:nth-child(2){fl
       <label class="ctrl"><span>Block size</span><input id="cpN" type="range" min="1" max="256" step="1" value="120"><output id="cpNo"></output></label>
     </div>
     <div class="read">
-      <div><b style="color:var(--acc2)">about ⅓</b><span>letter: throughput gain of the cap under overload when one terminal dominates</span></div>
+      <div><b style="color:var(--acc2)">about ⅓</b><span>paper: throughput gain of the cap under overload when one terminal dominates</span></div>
       <div><b id="cpOwn">0</b><span>rate this user loses under the M/8 cap</span></div>
-      <div><b id="cpOther" style="color:var(--ok)">0</b><span>net change of the two terminals' total rate after the cap (toy, not the letter's result)</span></div>
+      <div><b id="cpOther" style="color:var(--ok)">0</b><span>net change of the two terminals' total rate after the cap (toy, not the paper's result)</span></div>
     </div>
-    <div class="note">Toy model of the rate equation for one terminal at a fixed SNR. The letter's result is the simulated throughput gain of about a third under overload.</div>
+    <div class="note">Toy model of the rate equation for one terminal at a fixed SNR. The paper's result is the simulated throughput gain of about a third under overload.</div>
   </div>
   <div>
     <h2>A per-user cap that a fresh LLM instance found</h2>
     <p>A terminal splits its fixed power over its subcarriers. Its rate, n&thinsp;log&#8322;(1 + &beta;G/n) for n subcarriers, rises quickly and then flattens. A max-weight map sizes each block by queue weight, and a terminal with a huge backlog thus grabs subcarriers that add almost nothing.</p>
     <p>One fresh instance of the LLM, given only the design brief, capped every block at <b>M/8</b> and handed the rest to other terminals. When one terminal carries a large share of the load, the cap raises the throughput under overload by about a third, and it also improves a tuned conventional scheduler.</p>
-    <p>MW-LA⋆ with the cap even beats LLM-RT-F, which refreshes its map less often, and the best controller found here combines the prediction of R6, with a shorter horizon, and the cap.</p>
+    <p>With the same cap, the tuned look-ahead scheduler even beats the fresh instance's own capped map, which refreshes its map less often. The best controller found combines the demand prediction of R6, with a shorter horizon, and the cap.</p>
     <p class="mut">Push the block size past the dashed cap line and compare what the user loses with what another terminal gains.</p>
   </div>
 </div></section>
 
 <section class="band alt" id="results"><div class="wrap">
   <span class="kick">The results</span><h2>Adapting the mapping, not the rainbow alone, creates the gain</h2>
-  <p class="lead" id="resLead">Throughput without a runtime limit. Static rainbow barely beats beam hopping, while the rules designed by the LLM nearly match a tuned optimizer.</p>
+  <p class="lead" id="resLead">Throughput when a map can be computed in every slot. Static rainbow barely beats beam hopping, while the rules designed by the LLM nearly match a tuned optimizer.</p>
   <div class="seg" role="tablist" aria-label="Result panels" style="margin-top:18px">
     <button id="tLoad" class="on" role="tab">vs. offered load</button><button id="tK" role="tab">vs. number of users</button><button id="tShape" role="tab">vs. hotspot share</button><button id="tTTD" role="tab">vs. TTD range</button>
   </div>
+
+  <details class="glw"><summary>Names used in the charts</summary>
+  <div class="gl">
+    <div><b>Beam hopping</b>: one spot beam that hops between cells, the usual satellite approach.</div>
+    <div><b>Beam hopping, TTD</b>: the same spot beam, with true-time delays that remove the squint.</div>
+    <div><b>Static rainbow</b>: one fixed rainbow line that sweeps the whole area.</div>
+    <div><b>Line search</b>: tries many candidate lines every slot and keeps the best.</div>
+    <div><b>Tuned optimizer</b>: a published optimization method that fits the array to a queue-weighted map in every slot, with tuned settings.</div>
+    <div><b>LLM rules</b>: the frozen rules the LLM designed, lines plus a map.</div>
+    <div><b>LLM lines only</b>: the LLM rules without the map.</div>
+    <div><b>Ideal, fully digital</b>: every subcarrier steered anywhere at full gain, which needs one radio per antenna.</div>
+    <div><b>Backlog map</b>: a map built from today's queues, the baseline when maps arrive late.</div>
+    <div><b>Forecast map</b>: a map built from the queues predicted for the moment the map goes live.</div>
+    <div><b>LLM prediction</b>: the LLM's rule that adds the arrivals expected before the map goes live.</div>
+    <div><b>LLM prediction + trigger</b>: the same, but a new map is requested only when demand moves.</div>
+    <div><b>Fresh-LLM capped map</b>: the design of a fresh LLM instance, with a cap on subcarriers per user.</div>
+    <div><b>Tuned look-ahead</b>: a classic look-ahead scheduler with its horizon tuned by search.</div>
+    <div><b>Scenario</b>: one random draw of user positions, traffic and fading. Training and test scenarios never overlap.</div>
+  </div></details>
   <div class="lg" id="legend"></div>
   <div class="stage chart" id="chartBox"><svg id="chart" height="400" aria-label="Throughput chart"></svg><div class="tip" id="tip"></div></div>
   <p class="note" id="chartNote"></p>
 
   <div style="margin-top:48px">
-    <span class="tag">Fig. 4a</span><h3 style="margin:10px 0 6px">Delay at equal computation, under map latency</h3>
-    <p>Every map-based scheme now gets one 96-user synthesis every 8 slots, applied 8 slots later. Each scheme runs paired with JPTA-MW₈, a backlog-weighted map, on the same fresh seeds. The prediction rule <b>LLM-RT-P</b> cuts the delay by 10 to 17%, a clear win at 1.0 and 1.2 Gb/s. The tuned look-ahead heuristic MW-LA⋆ cuts it further, because its shorter horizon accounts for the old map that still serves part of the backlog. With the per-user cap, MW-LA⋆ is the best controller found here.</p>
+    <span class="tag">Late maps</span><h3 style="margin:10px 0 6px">Delay when every map arrives 8 slots late</h3>
+    <p>Every map-based scheme now gets one 96-user synthesis every 8 slots, applied 8 slots later. Each scheme is compared with the <b>backlog map</b>, a map weighted by today's backlog, on the same new traffic scenarios. The LLM's <b>prediction rule</b> cuts the delay by 10 to 17%, a clear win at 1.0 and 1.2 Gb/s. The <b>tuned look-ahead</b> scheduler cuts it further, because its shorter horizon accounts for the old map that still serves part of the backlog. With the per-user cap, the tuned look-ahead scheduler is the best controller found.</p>
     <div class="seg" id="f4seg" style="margin:14px 0 10px"><button data-l="-1" class="on">All loads</button><button data-l="0">1.0 Gb/s</button><button data-l="1">1.2 Gb/s</button><button data-l="2">1.4 Gb/s</button></div>
-    <div class="stage chart" style="position:relative"><svg id="f4" viewBox="0 0 900 380" style="width:100%;display:block" role="img" aria-label="Forest plot of delay change against JPTA-MW8 with 95% confidence intervals"></svg><div class="tip" id="f4tip"></div></div>
-    <p class="note">Delay change against JPTA-MW₈ at equal computation, mean and 95% confidence interval over the stable fresh seeds (10, 10 and 7 at 1.0, 1.2 and 1.4 Gb/s). Filled markers: the interval excludes zero. Left of zero is less delay.</p>
-    <div style="margin-top:36px"><span class="tag">Fig. 4b</span><h3 style="margin:10px 0 6px">Prediction pays off once the map is stale</h3>
+    <div class="stage chart" style="position:relative"><svg id="f4" viewBox="0 0 900 380" style="width:100%;display:block" role="img" aria-label="Delay change against the backlog map with 95% confidence intervals"></svg><div class="tip" id="f4tip"></div></div>
+    <p class="note">Delay change against the backlog map at equal computation, mean and 95% confidence interval over the new traffic scenarios in which all schemes keep their queues stable (10, 10 and 7 at 1.0, 1.2 and 1.4 Gb/s). Filled markers: the interval excludes zero. Left of zero is less delay.</p>
+    <div style="margin-top:36px"><span class="tag">How late</span><h3 style="margin:10px 0 6px">Prediction pays off once the map is stale</h3>
     <p>Here a synthesis that takes D slots is requested every D slots and applied D slots later, which keeps the computation equal at every D. With a fresh map, the backlog is the best weight and predicted arrivals only add noise. Once the map is late by 8 slots or more, the expected arrivals catch bursts that a backlog-weighted map misses. The LLM's rule R6 looks ahead by h = D. It found the right idea without a parameter search, but not the best constant, since a shorter horizon h = D/2 does better at long latencies.</p>
     <div class="legend" id="f4bLeg" style="margin:12px 0 8px"></div>
-    <div class="stage chart" style="position:relative"><svg id="f4b" viewBox="0 0 900 360" style="width:100%;display:block" role="img" aria-label="Delay change against JPTA-MW_D versus the map latency D"></svg><div class="tip" id="f4btip"></div></div>
-    <p class="note">Delay change against JPTA-MW<sub>D</sub> vs. the map latency D at 1.2 Gb/s, mean over the stable fresh seeds (10, and 6 at D = 32). Band: 95% confidence interval of R6. Below zero is less delay. Data of the letter, Fig. 4b.</p></div>
+    <div class="stage chart" style="position:relative"><svg id="f4b" viewBox="0 0 900 360" style="width:100%;display:block" role="img" aria-label="Delay change against the backlog map versus the map latency D"></svg><div class="tip" id="f4btip"></div></div>
+    <p class="note">Delay change against the backlog map with the same latency, at 1.2 Gb/s, mean over the stable new scenarios (10, and 6 at D = 32). Band: 95% confidence interval of the LLM's rule. Below zero is less delay. From the paper’s simulations.</p></div>
   </div>
 
   <div class="two" style="margin-top:48px;align-items:start">
     <div>
       <h3>Design loop and equal computation</h3>
-      <p>Backlog in Mb at 1.4 Gb/s, lower is better. The first three rows run without a runtime limit. From round 5 on, every map-based scheme gets one 96-user synthesis every 8 slots, applied 8 slots later (D = 8), and the test seeds are seeds 6 to 10, of which 7 and 10 overload the system. These backlogs are therefore not comparable with the rows above.</p>
+      <p>Backlog in Mb at 1.4 Gb/s, lower is better. The first three rows assume a map can be computed in every slot. From round 5 on, every map-based scheme gets one 96-user map every 8 slots, applied 8 slots later, and the test uses five new traffic scenarios, two of which overload the system. These backlogs are therefore not comparable with the rows above.</p>
       <div class="scroll"><table class="tbl" id="loopTbl"><thead><tr><th>Round</th><th>Program</th><th style="text-align:right">Train</th><th style="text-align:right">Test</th></tr></thead><tbody></tbody></table></div>
     </div>
     <div>
@@ -428,19 +469,19 @@ footer .wrap>.rbbar{flex-basis:100%;max-width:80px}footer .wrap>:nth-child(2){fl
 <section class="band" id="reproduce"><div class="wrap two">
   <div>
     <span class="kick">Reproduction</span><h2>Fresh LLM instances largely reproduce the design from the briefs alone</h2>
-    <p>The protocol exchanges only briefs, code and scores, which lets other models take the designer's place. Three fresh instances each of the same LLM and of two smaller LLMs of its family received only the briefs, without simulator access (in round 5, also program I).</p>
+    <p>The protocol exchanges only briefs, code and scores, which lets other models take the designer's place. Three fresh instances each of the same LLM and of two smaller LLMs of its family received only the briefs, without simulator access (in round 5, also the frozen round-4 program).</p>
     <p>All of them wrote working programs. In round 0, all aimed their lines at backlog clusters, but the smaller LLMs wrote weaker programs, and one round of score feedback did not close this gap. In round 5, every instance of the same LLM and four of the six instances of the smaller LLMs rediscovered the demand prediction of R6. The protocol therefore does not hinge on one model size.</p>
     <p class="mut">Backlog ranges in Mb across instances, lower is better.</p>
   </div>
   <div class="stage" style="padding:20px">
-    <div class="legend"><span><i style="background:var(--acc)"></i>training seeds</span><span><i style="background:#5f74ad"></i>test seeds</span><span><i style="background:#fff"></i>original program</span></div>
+    <div class="legend"><span><i style="background:var(--acc)"></i>training scenarios</span><span><i style="background:#5f74ad"></i>test scenarios</span><span><i style="background:#fff"></i>original program</span></div>
     <div id="fresh"></div>
   </div>
 </div></section>
 
 <section class="band alt" id="paper"><div class="wrap two" style="align-items:start">
   <div>
-    <h2>The letter</h2>
+    <h2>The paper</h2>
     <p class="draft" id="draftNote"></p>
     <h3 style="margin-top:18px">Abstract</h3>
     <p style="color:#c7d0e8">Rainbow beamforming turns beam squint into frequency&ndash;spatial diversity, which lets one radio-frequency chain of a low-Earth-orbit (LEO) satellite receive many power-limited uplink users at once. We prove that a joint phase&ndash;time array attains full gain on all subcarriers only along four-parameter &ldquo;rainbow lines&rdquo; and state when they are visible and how much true-time delay they need. Offline, a large language model (LLM) writes interpretable rules that adapt the beam to the queues and run on board without inference. They nearly match a tuned optimizer and, under map latency, lower the delay of a backlog-weighted map at equal computation, although a tuned look-ahead heuristic lowers it further. Fresh instances of the same LLM and of two smaller ones largely reproduce these rules from the design briefs alone, and one found a per-user subcarrier cap that raises the throughput when one terminal dominates the load.</p>
@@ -451,7 +492,7 @@ footer .wrap>.rbbar{flex-basis:100%;max-width:80px}footer .wrap>:nth-child(2){fl
     <pre id="bib"></pre>
     <h3 style="margin-top:26px">Contributions</h3>
     <ol style="color:#c7d0e8;padding-left:20px;margin:0">
-      <li>A proof that a single-RF-chain JPTA attains full gain on all subcarriers only along a four-parameter rainbow line, with its visibility condition and TTD range.</li>
+      <li>A proof that a phase&ndash;time array with one radio chain reaches full gain on all subcarriers only along a rainbow line set by four numbers, with the delay range such a line needs.</li>
       <li>Queue-aware rainbow control under map latency, designed by an LLM in a verify-and-freeze loop and compared with tuned heuristics at equal computation.</li>
       <li>Evidence that adapting the mapping, not the rainbow alone, creates the uplink gain, because a map pools the power of many terminals.</li>
       <li>Evidence that fresh instances of the same and of two smaller LLMs largely reproduce the designs from the briefs alone.</li>
@@ -461,7 +502,7 @@ footer .wrap>.rbbar{flex-basis:100%;max-width:80px}footer .wrap>:nth-child(2){fl
 
 <footer><div class="wrap">
   <div class="rbbar" style="width:120px;border-radius:2px"></div>
-  <div>Interactive demos illustrate the mechanisms of the letter. Quantitative results are those of the letter's simulations.</div>
+  <div>Interactive demos illustrate the mechanisms of the paper. Quantitative results are those of the paper's simulations.</div>
   <div>&copy; 2026 <b style="color:var(--ink)" id="fAuthor">Jalal Jalali</b>, JuliaSpace LLC, Chicago, IL, USA.</div>
   <div class="powered"><span>Powered by</span><a href="https://www.juliaspace.com" target="_blank" rel="noopener" title="JuliaSpace LLC"><img src="assets/juliaspace-logo.png" alt="JuliaSpace LLC" width="15" height="24"></a><span class="pdiv" aria-hidden="true"></span><a href="https://claude.ai" target="_blank" rel="noopener" title="Claude AI"><img src="assets/claude.svg" alt="Claude AI" width="22" height="22"></a></div>
 </div></footer>
@@ -743,7 +784,7 @@ safe('lemma', () => {
     geo = { P, S, ox };
     // disk and axes
     c.strokeStyle = 'rgba(200,215,255,.35)'; c.lineWidth = 1; c.beginPath(); const [cx, cy] = P(0, 0); c.arc(cx, cy, S / 2 / view, 0, 6.29); c.stroke();
-    rho = 0.62 * (1 - B / (2 * fc)); c.setLineDash([5, 5]); c.strokeStyle = 'rgba(123,224,168,.55)'; c.beginPath(); c.arc(cx, cy, rho * S / 2 / view, 0, 6.29); c.stroke(); c.setLineDash([]); c.fillStyle = 'rgba(123,224,168,.8)'; c.font = '12px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.fillText('Corollary 1 disk, \u03c1 = 0.62', cx, cy - rho * S / 2 / view - 6); c.textAlign = 'left';
+    rho = 0.62 * (1 - B / (2 * fc)); c.setLineDash([5, 5]); c.strokeStyle = 'rgba(123,224,168,.55)'; c.beginPath(); c.arc(cx, cy, rho * S / 2 / view, 0, 6.29); c.stroke(); c.setLineDash([]); c.fillStyle = 'rgba(123,224,168,.8)'; c.font = '12px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.fillText('service area', cx, cy - rho * S / 2 / view - 6); c.textAlign = 'left';
     for (const u of SU) { const [x, y] = P(u[0], u[1]); c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(x, y, 1.2 + Math.sqrt(Math.max(u[2], .3)) * 0.9, 0, 6.29); c.fill(); }
     c.setLineDash([3, 4]); c.strokeStyle = 'rgba(200,215,255,.12)'; c.beginPath(); c.moveTo(...P(-1, 0)); c.lineTo(...P(1, 0)); c.moveTo(...P(0, -1)); c.lineTo(...P(0, 1)); c.stroke(); c.setLineDash([]);
     c.fillStyle = '#8796b8'; c.font = '12px Inter, system-ui, sans-serif'; c.fillText('u', P(1, 0)[0] - 12, P(1, 0)[1] - 6); c.fillText('v', P(0, 1)[0] + 6, P(0, 1)[1] + 14);
@@ -822,7 +863,7 @@ safe('loop', () => {
   ${box(10, 40, 160, 60, 'Design brief', 'physics, state, scores')}
   ${box(250, 40, 160, 60, 'LLM', 'writes rules + rationale', '#ff6a3d')}
   ${box(490, 40, 160, 60, 'Programs', 'NumPy, no learning')}
-  ${box(730, 40, 160, 60, 'Verifier', 'exact simulator, 3 seeds')}
+  ${box(730, 40, 160, 60, 'Verifier', 'exact simulator, 3 scenarios')}
   <text x="300" y="128" fill="#5cc8ff" font-family="Inter" font-size="13" text-anchor="middle">training scores enter the next brief</text>
   <text x="580" y="128" fill="#ff6a3d" font-family="Inter" font-size="13">freeze &amp; upload</text>
   ${box(490, 205, 160, 70, 'Frozen rules', 'R1\u2013R5, or R6\u2013R8')}
@@ -838,18 +879,18 @@ safe('loop', () => {
 safe('rounds', () => {
   const R = P.rounds || [], si = R.findIndex(r => r.sep), mxA = Math.max(...R.slice(0, si < 0 ? R.length : si).map(r => r.test)), mxB = si < 0 ? 1 : Math.max(...R.slice(si).map(r => r.test)), mx = mxA;
   const det = {
-    '0': ['Lines between backlog clusters', 'The round-0 brief states the payload, the traffic, Lemma 1, the allocator, the utility and a budget of eight candidates per slot. It asks for three diverse NumPy programs. The best one joins pairs of backlog clusters by rainbow lines.', 'candidates = segments(cluster_i, cluster_j)'],
+    '0': ['Lines between backlog clusters', 'The round-0 brief states the payload, the traffic, the rainbow-line rule, the allocator, the utility and a budget of eight candidates per slot. It asks for three diverse NumPy programs. The best one joins pairs of backlog clusters by rainbow lines.', 'candidates = segments(cluster_i, cluster_j)'],
     '1': ['Weight per unit length', 'Because a line spreads its subcarriers almost evenly along its length, the LLM ranks segments by covered backlog per unit length. Long lines through empty sky lose.', 'score = covered_weight(seg) / length(seg)'],
-    '2': ['Maps enter', 'From round 2 a candidate may also be a map, a target direction per subcarrier realized by alternating optimization. The LLM aims subcarriers at cluster centres.', 'map = AO(targets = cluster centres)'],
+    '2': ['Maps enter', 'From round 2 a candidate may also be a map, a target direction per subcarrier realized by alternating optimization (AO). The LLM aims subcarriers at cluster centres.', 'map = AO(targets = cluster centres)'],
     '3': ['Coarse and fine maps', 'With the exact allocator now in the verifier, the LLM combines a coarse cluster map with a fine per-user map.', 'U = \u03a3 Q\u2096 min{r\u0304\u2096, Q\u2096}'],
-    '5b': ['Request maps only when demand moves', 'Program K adds the trigger R8 to L. It requests a new map only when the weight profile has moved by a total-variation distance of 0.2 since the last request, or after 16 slots, which halves the number of maps at a 1.6% throughput loss.', 'TV(w, w_last) > 0.2  or  16 slots'],
-    '5': ['Predict the demand the late map will meet', 'A fifth round gave the LLM a harness in which a map requested in slot t is usable from slot t + 8, with one synthesis per 8 slots. Program L weights each user by its backlog plus the arrivals expected before the map goes live (R6) and builds a 96-user map from these weights (R7). Its test seeds are seeds 6 to 10, and its backlog is therefore not comparable with the rounds above.', '(Q\u2096 + D\u03bb\u0302\u2096) log\u2082(1 + \u03b2\u2096N/4),  D = 8'],
-    '4': ['Lines plus a 48-user map, frozen', 'Program I merges four line rules with a map for the 48 heaviest users. Program I, the best in training, was frozen after round 4.', 'R1\u2013R4 lines  +  R5 map(48 users, 4 AO iterations)']
+    '5b': ['Request maps only when demand moves', 'This program adds the trigger R8 to the round-5 program. It requests a new map only when the weight profile has moved by a total-variation distance of 0.2 since the last request, or after 16 slots, which halves the number of maps at a 1.6% throughput loss.', 'TV(w, w_last) > 0.2  or  16 slots'],
+    '5': ['Predict the demand the late map will meet', 'A fifth round gave the LLM a harness in which a map requested in slot t is usable from slot t + 8, with one synthesis per 8 slots. The round-5 program weights each user by its backlog plus the arrivals expected before the map goes live (R6) and builds a 96-user map from these weights (R7). It is tested on new traffic scenarios, and its backlog is therefore not comparable with the rounds above.', '(Q\u2096 + D\u03bb\u0302\u2096) log\u2082(1 + \u03b2\u2096N/4),  D = 8'],
+    '4': ['Lines plus a 48-user map, frozen', 'This program merges four line rules with a map for the 48 heaviest users. It was the best in training and was frozen after round 4. It is the LLM rules of the results.', 'R1\u2013R4 lines  +  R5 map(48 users, 4 AO iterations)']
   };
   const host = $('rounds');
-  host.innerHTML = R.map((r, i) => (r.sep ? `<div class="small" style="border-top:1px solid #2a3a63;padding:10px 10px 0;margin-top:4px">Under map latency, D = 8, equal computation, seeds 6 to 10 (own scale)</div>` : '') + `<div class="rrow" data-i="${i}" tabindex="0" role="button"><span class="rn">${esc(r.r)}</span><span class="idea">${esc(r.idea)}</span><div class="bars"><div class="bar" style="width:${r.train / (si >= 0 && i >= si ? mxB : mxA) * 85}%;background:var(--acc)"><i>${r.train}</i></div><div class="bar" style="width:${r.test / (si >= 0 && i >= si ? mxB : mxA) * 85}%;background:#5f74ad"><i>${r.test}</i></div></div></div>`).join('');
+  host.innerHTML = R.map((r, i) => (r.sep ? `<div class="small" style="border-top:1px solid #2a3a63;padding:10px 10px 0;margin-top:4px">When maps arrive 8 slots late, at equal computation, on new test scenarios (own scale)</div>` : '') + `<div class="rrow" data-i="${i}" tabindex="0" role="button"><span class="rn">${esc(r.r)}</span><span class="idea">${esc(r.idea)}</span><div class="bars"><div class="bar" style="width:${r.train / (si >= 0 && i >= si ? mxB : mxA) * 85}%;background:var(--acc)"><i>${r.train}</i></div><div class="bar" style="width:${r.test / (si >= 0 && i >= si ? mxB : mxA) * 85}%;background:#5f74ad"><i>${r.test}</i></div></div></div>`).join('');
   const rowsEl = () => [...host.querySelectorAll('.rrow')];
-  const sel = i => { rowsEl().forEach((e, j) => e.classList.toggle('on', j === i)); const card = $('rdTitle').parentElement; card.classList.remove('fade'); void card.offsetWidth; card.classList.add('fade'); const r = R[i], d = det[r.r] || [r.idea, '', '']; $('rdTag').textContent = 'Round ' + r.r + ', program ' + r.prog; $('rdTitle').textContent = d[0]; $('rdText').textContent = d[1]; $('rdEq').textContent = d[2]; };
+  const sel = i => { rowsEl().forEach((e, j) => e.classList.toggle('on', j === i)); const card = $('rdTitle').parentElement; card.classList.remove('fade'); void card.offsetWidth; card.classList.add('fade'); const r = R[i], d = det[r.r] || [r.idea, '', '']; $('rdTag').textContent = 'Round ' + r.r; $('rdTitle').textContent = d[0]; $('rdText').textContent = d[1]; $('rdEq').textContent = d[2]; };
   host.addEventListener('click', e => { const r = e.target.closest('.rrow'); if (r) sel(+r.dataset.i); });
   host.addEventListener('keydown', e => { const r = e.target.closest('.rrow'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); sel(+r.dataset.i); } });
   sel(R.findIndex(r => r.r === '4'));
@@ -857,7 +898,7 @@ safe('rounds', () => {
   const rules = [
     ['R1', 'Weights', 'Max-weight with a starvation term over 0.5 s.', '\u03c9\u2096 = Q\u2096 (1 + \u2113\u2096 / 50)'],
     ['R2\u2013R4', 'Lines', 'Find up to 16 backlog clusters, join every pair of the six heaviest, keep the four segments with the most covered weight per unit length, the previous line and a full sweep for dispersed backlog.', '\u03b8 = (u\u2080, v\u2080, W\u1d64, W\u1d65) in closed form'],
-    ['R5', 'Synthesized map', 'Fit the JPTA to a max-weight map of the 48 heaviest users with four warm-started AO iterations.', 'map \u2192 AO \u2192 \u03c4\u2099, \u03c6\u2099'],
+    ['R5', 'Synthesized map', 'Fit the JPTA to a max-weight map of the 48 heaviest users with four warm-started rounds of alternating optimization (AO).', 'map \u2192 AO \u2192 \u03c4\u2099, \u03c6\u2099'],
     ['R6', 'Demand prediction', 'Weight each user by its backlog plus the arrivals expected before the map goes live.', '(Q\u2096 + D\u03bb\u0302\u2096) log\u2082(1 + \u03b2\u2096N/4)'],
     ['R7', 'Predictive map', 'Build a 96-user map from the R6 weights.', 'top-96 by R6 \u2192 subcarrier blocks'],
     ['R8', 'Event trigger', 'Request a new map only when the weight profile has moved, or after 16 slots. Halves the number of maps, mostly through its 16-slot limit.', 'TV(w, w_last) > 0.2  or  16 slots']
@@ -972,22 +1013,23 @@ safe('results', () => {
     'LLM-RBF': ['#ff6a3d', 3.2, ''], 'LLM-lines': ['#ffb067', 2, '6 4'], 'JPTA-MW': ['#5cc8ff', 2, ''], 'Search-RBF': ['#3be3a0', 1.6, '3 3'],
     'Static-RBF': ['#c58cff', 1.8, ''], 'BH-TTD': ['#c8cfdf', 1.4, '7 4'], 'BH-PS': ['#7d89aa', 1.4, '2 3'], 'Ideal': ['#ffffff', 1.2, '8 3 2 3']
   };
+  const DN = { 'LLM-RBF': 'LLM rules', 'LLM-lines': 'LLM lines only', 'JPTA-MW': 'Tuned optimizer', 'Search-RBF': 'Line search', 'Static-RBF': 'Static rainbow', 'BH-TTD': 'Beam hopping, TTD', 'BH-PS': 'Beam hopping', 'Ideal': 'Ideal, fully digital' }, nm = n => DN[n] || n;
   const off = new Set();
   const tabs = {
-    load: { arrow: true, x: 'Offered load [Gb/s]', lead: 'Throughput without a runtime limit, K = 120. A static rainbow barely exceeds beam hopping under hotspot traffic, while the rules designed by the LLM reach 1.7\u00d7 beam hopping and nearly match the tuned optimizer JPTA-MW.', note: 'Mean over 5 test seeds. The load is nominal. LLM-lines performs like Search-RBF with 14\u00d7 fewer evaluations, and an exact line wins in only 4% to 36% of the slots. The gap to Ideal is the price of a single RF chain. Data of the letter, Fig. 3a.', get: s => (F.load[s] || []).map(r => [r[0], r[1]]) },
-    K: { arrow: true, band: true, x: 'Number of users K', lead: 'More terminals, more pooled power. Adaptive rainbow schemes keep growing with K while beam hopping saturates.', note: '2.4 Gb/s load, 3 seeds, bands show \u00b11 std. dev. of JPTA-MW and LLM-RBF. Data of the letter, Fig. 3b.', get: s => (F.users[s] || []).map(r => [r[0], r[1], r[2]]) },
-    shape: { x: 'Share of users in hotspots', lead: 'Without hotspots a static line is enough. As traffic concentrates, it falls below beam hopping, and adaptation matters most.', note: '2.4 Gb/s load, design point 0.7. Data of the letter, Fig. 3c.', get: s => (F.shape[s] || []).map(r => [r[0], r[1]]) },
-    ttd: { log: true, bound: 9.4, x: 'TTD range [ns]', lead: 'Adaptive rainbow needs little true-time delay. Lines between users and maps synthesized within the range keep their throughput down to about the 9.4-ns bound of Corollary 1. The static line wraps around the torus and loses most of its throughput at short ranges.', note: '2.4 Gb/s load, 3 seeds. The rightmost point has no range limit. Dashed: bound of Corollary 1. Beam hopping and Ideal do not use the range. Data of the letter, Fig. 3d.', get: s => (F.ttd && F.ttd[s] || []).map(r => [r[0], r[1]]) }
+    load: { arrow: true, x: 'Offered load [Gb/s]', lead: 'Throughput when a map can be computed in every slot, K = 120 users. A static rainbow barely exceeds beam hopping under hotspot traffic, while the rules designed by the LLM reach 1.7\u00d7 beam hopping and nearly match the tuned optimizer.', note: 'Mean over 5 unseen test scenarios. LLM lines only performs like a brute-force line search with 14\u00d7 fewer evaluations, and an exact line wins in only 4% to 36% of the slots. The gap to Ideal is the price of a single RF chain. From the paper’s simulations.', get: s => (F.load[s] || []).map(r => [r[0], r[1]]) },
+    K: { arrow: true, band: true, x: 'Number of users K', lead: 'More terminals, more pooled power. Adaptive rainbow schemes keep growing with K while beam hopping saturates.', note: '2.4 Gb/s load, 3 scenarios, bands show \u00b11 std. dev. of the tuned optimizer and the LLM rules. From the paper’s simulations.', get: s => (F.users[s] || []).map(r => [r[0], r[1], r[2]]) },
+    shape: { x: 'Share of users in hotspots', lead: 'Without hotspots a static line is enough. As traffic concentrates, it falls below beam hopping, and adaptation matters most.', note: '2.4 Gb/s load, design point 0.7. From the paper’s simulations.', get: s => (F.shape[s] || []).map(r => [r[0], r[1]]) },
+    ttd: { log: true, bound: 9.4, x: 'TTD range [ns]', lead: 'Adaptive rainbow needs little true-time delay. Lines between users and maps synthesized within the range keep their throughput down to about the 9.4-ns bound of the service area. The static line wraps around the edges of the direction map and loses most of its throughput at short ranges.', note: '2.4 Gb/s load, 3 scenarios. The rightmost point has no range limit. Dashed: the 9.4-ns bound of the service area. Beam hopping and Ideal do not use the range. From the paper’s simulations.', get: s => (F.ttd && F.ttd[s] || []).map(r => [r[0], r[1]]) }
   };
   let tab = 'load';
   const tb = { load: $('tLoad'), K: $('tK'), shape: $('tShape'), ttd: $('tTTD') };
   Object.entries(tb).forEach(([k, b]) => b.addEventListener('click', () => { tab = k; kx = -1; Object.values(tb).forEach(x => x.classList.toggle('on', x === b)); morph = true; draw(); }));
-  $('legend').innerHTML = Object.entries(ST).map(([s, [c, , d]]) => `<button data-s="${s}" aria-pressed="true"><i style="background:${c}"></i>${s}</button>`).join('');
+  $('legend').innerHTML = Object.entries(ST).map(([s, [c, , d]]) => `<button data-s="${s}" aria-pressed="true"><i style="background:${c}"></i>${nm(s)}</button>`).join('');
   $('legend').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const s = b.dataset.s; off.has(s) ? off.delete(s) : off.add(s); b.classList.toggle('off', off.has(s)); b.setAttribute('aria-pressed', !off.has(s)); morph = true; draw(); });
   let reveal = false, kx = -1, morph = false, mj = 0;
   function draw() {
     const T = tabs[tab]; $('resLead').textContent = T.lead; $('chartNote').textContent = T.note;
-    const w = svg.clientWidth, h = 400, L = 52, R = w - (w > 640 ? 104 : 16), Tp = 16, B = h - 46;
+    const w = svg.clientWidth, h = 400, L = 52, R = w - (w > 640 ? 150 : 16), Tp = 16, B = h - 46;
     const series = Object.keys(ST).map(s => [s, T.get(s)]).filter(([, d]) => d.length);
     const xs = series.flatMap(([, d]) => d.map(p => p[0])); const tx = v => T.log ? Math.log2(v) : v, xlab = v => T.log && v === xmax ? 'no limit' : v; const xmin = Math.min(...xs), xmax = Math.max(...xs); const ymax = 2.6;
     const X = v => L + (R - L) * (tx(v) - tx(xmin)) / (tx(xmax) - tx(xmin) || 1), Y = v => B - (B - Tp) * v / ymax;
@@ -1005,7 +1047,7 @@ safe('results', () => {
       d.forEach(p => { if (p[1] != null) s += `<circle data-n="${n}" cx="${X(p[0])}" cy="${Y(p[1])}" r="${n === 'LLM-RBF' ? 4 : 2.6}" fill="${c}"/>`; }); });
     s += `</g>`;
     if (T.band) ['JPTA-MW', 'LLM-RBF'].forEach(n => { if (off.has(n)) return; const d = T.get(n).filter(p => p[2] != null); if (!d.length) return; const up = d.map(p => `${X(p[0]).toFixed(1)},${Y(p[1] + p[2]).toFixed(1)}`), dn = d.slice().reverse().map(p => `${X(p[0]).toFixed(1)},${Y(p[1] - p[2]).toFixed(1)}`); s = `<polygon points="${up.concat(dn).join(' ')}" fill="${ST[n][0]}" opacity=".13" clip-path="url(#clipR)"/>` + s; });
-    if (w > 640) { const ends = series.filter(([n]) => !off.has(n)).map(([n, d]) => { const l = d.filter(p => p[1] != null).pop(); return [n, Y(l[1])]; }).sort((a, b) => a[1] - b[1]); for (let i = 1; i < ends.length; i++) if (ends[i][1] - ends[i - 1][1] < 14) ends[i][1] = ends[i - 1][1] + 14; ends.forEach(([n, y]) => s += `<text x="${R + 8}" y="${y + 4}" fill="${ST[n][0]}" font-size="12.5" font-weight="${n === 'LLM-RBF' ? 700 : 500}">${n}</text>`); }
+    if (w > 640) { const ends = series.filter(([n]) => !off.has(n)).map(([n, d]) => { const l = d.filter(p => p[1] != null).pop(); return [n, Y(l[1])]; }).sort((a, b) => a[1] - b[1]); for (let i = 1; i < ends.length; i++) if (ends[i][1] - ends[i - 1][1] < 14) ends[i][1] = ends[i - 1][1] + 14; ends.forEach(([n, y]) => s += `<text x="${R + 8}" y="${y + 4}" fill="${ST[n][0]}" font-size="12.5" font-weight="${n === 'LLM-RBF' ? 700 : 500}">${nm(n)}</text>`); }
     // BH gain annotation at max x
     const lx = xmax, gl = series.find(x => x[0] === 'LLM-RBF')?.[1].find(p => p[0] === lx), gb = series.find(x => x[0] === 'BH-PS')?.[1].find(p => p[0] === lx);
     if (T.arrow && gl && gb && !off.has('LLM-RBF')) s += `<line x1="${X(lx) - 10}" x2="${X(lx) - 10}" y1="${Y(gb[1])}" y2="${Y(gl[1])}" stroke="#ff6a3d" stroke-width="1.5" marker-end="url(#ah)"/><text x="${X(lx) - 16}" y="${(Y(gb[1]) + Y(gl[1])) / 2 + 5}" fill="#ff6a3d" font-size="15" font-weight="700" text-anchor="end" font-family="Sora">${(gl[1] / gb[1]).toFixed(1)}\u00d7</text>`;
@@ -1028,7 +1070,7 @@ safe('results', () => {
     const show = ev => { const r = svg.getBoundingClientRect(); const mx = ev.clientX - r.left; let bx = xt[0]; xt.forEach(v => { if (Math.abs(X(v) - mx) < Math.abs(X(bx) - mx)) bx = v; });
       hv.setAttribute('x1', X(bx)); hv.setAttribute('x2', X(bx)); hv.setAttribute('opacity', 1);
       const rows = series.filter(([n]) => !off.has(n)).map(([n, d]) => [n, d.find(p => p[0] === bx)?.[1]]).filter(r => r[1] != null).sort((a, b) => b[1] - a[1]);
-      tip.innerHTML = `<b>${esc(T.x.split(' [')[0])}: ${xlab(bx)}${T.log && bx !== xmax ? ' ns' : ''}</b><br>` + rows.map(([n, v]) => `<span style="color:${ST[n][0]}">\u25cf</span> ${esc(n)} <b>${v.toFixed(2)}</b> Gb/s`).join('<br>');
+      tip.innerHTML = `<b>${esc(T.x.split(' [')[0])}: ${xlab(bx)}${T.log && bx !== xmax ? ' ns' : ''}</b><br>` + rows.map(([n, v]) => `<span style="color:${ST[n][0]}">\u25cf</span> ${esc(nm(n))} <b>${v.toFixed(2)}</b> Gb/s`).join('<br>');
       tip.style.opacity = 1; tip.style.left = '0px'; const tw = tip.offsetWidth; const tx = Math.max(4, X(bx) + 14 + tw > w ? X(bx) - tw - 14 : X(bx) + 14); tip.style.left = tx + 'px'; tip.style.top = '20px'; };
     hit.addEventListener('pointermove', show); hit.addEventListener('pointerdown', show);
     hit.addEventListener('pointerleave', () => { tip.style.opacity = 0; hv.setAttribute('opacity', 0); });
@@ -1041,7 +1083,7 @@ safe('results', () => {
   // equal-computation table
   const rows = P.loop || [], mx = Math.max(...rows.map(r => r[3]));
   const mxA = Math.max(...rows.slice(0, 3).map(r => r[3])), mxB = Math.max(...rows.slice(3).map(r => r[3]));
-  document.querySelector('#loopTbl tbody').innerHTML = rows.map((r, i) => (i === 3 ? `<tr><td colspan="4" class="small" style="padding-top:18px;border-bottom:1px solid #2a3a63">Under map latency: D = 8, equal computation, seeds 6 to 10 (own scale)</td></tr>` : '') + `<tr class="${r[4] === 'llm' ? 'hl' : ''}"><td>${esc(r[0])}</td><td>${esc(r[1])}<span class="bt" style="width:${(r[3] / (i < 3 ? mxA : mxB) * 100).toFixed(0)}%;${i >= 3 && r[4] !== 'llm' ? 'background:#3d5a8a' : ''}"></span></td><td class="n">${r[2]}</td><td class="n">${r[3]}</td></tr>`).join('');
+  document.querySelector('#loopTbl tbody').innerHTML = rows.map((r, i) => (i === 3 ? `<tr><td colspan="4" class="small" style="padding-top:18px;border-bottom:1px solid #2a3a63">When maps arrive 8 slots late (D = 8), at equal computation, on new test scenarios (own scale)</td></tr>` : '') + `<tr class="${r[4] === 'llm' ? 'hl' : ''}"><td>${esc(r[0])}</td><td>${esc(r[1])}<span class="bt" style="width:${(r[3] / (i < 3 ? mxA : mxB) * 100).toFixed(0)}%;${i >= 3 && r[4] !== 'llm' ? 'background:#3d5a8a' : ''}"></span></td><td class="n">${r[2]}</td><td class="n">${r[3]}</td></tr>`).join('');
 });
 
 
@@ -1067,32 +1109,32 @@ safe('brief', () => {
 // ---------- Fig. 4 forest plot ----------
 safe('fig4', () => {
   const F = P.fig4, svg = $('f4'), tip = $('f4tip'); if (!F || !svg) return;
-  let W = 900, L = 190; const H = 380, R = 30, T = 34, B = 46, x0 = F.range[0], x1 = F.range[1];
+  let W = 900, L = 190, fz = 1; const H = 380, R = 30, T = 34, B = 46, x0 = F.range[0], x1 = F.range[1];
   const X = v => L + (v - x0) / (x1 - x0) * (W - L - R);
   const cols = ['#7fb3ff', '#3d8bff', '#1f5fd6'], nS = F.schemes.length, rowH = (H - T - B) / nS;
   let sel = -1, shown = false;
   const draw = () => {
-    const nw = (svg.clientWidth || 900) < 600; W = nw ? 560 : 900; L = nw ? 128 : 190; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const nw = (svg.clientWidth || 900) < 600; W = nw ? 600 : 900; L = nw ? 262 : 230; fz = nw ? 1.45 : 1; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     let g = '';
-    for (let v = x0; v <= x1; v += 10) g += `<line x1="${X(v)}" x2="${X(v)}" y1="${T - 8}" y2="${H - B}" stroke="${v === 0 ? '#9fb0d6' : '#1a2542'}" ${v === 0 ? 'stroke-dasharray="5 4"' : ''}/><text x="${X(v)}" y="${H - B + 20}" fill="#8a97b8" font-size="13" text-anchor="middle">${v > 0 ? '+' : ''}${v}%</text>`;
-    g += `<text x="${(L + W - R) / 2}" y="${H - 6}" fill="#8a97b8" font-size="13" text-anchor="middle">Delay change against JPTA-MW₈</text>`;
-    g += `<text x="${X(x0) + 4}" y="${T - 14}" fill="#59d18c" font-size="12.5">\u2190 less delay</text><text x="${X(x1) - 4}" y="${T - 14}" fill="#8a97b8" font-size="12.5" text-anchor="end">more delay \u2192</text>`;
+    for (let v = x0; v <= x1; v += 10) g += `<line x1="${X(v)}" x2="${X(v)}" y1="${T - 8}" y2="${H - B}" stroke="${v === 0 ? '#9fb0d6' : '#1a2542'}" ${v === 0 ? 'stroke-dasharray="5 4"' : ''}/>${!nw || v % 20 === 0 ? `<text x="${X(v)}" y="${H - B + 20}" fill="#8a97b8" font-size="${13 * fz}" text-anchor="middle">${v > 0 ? '+' : ''}${v}%</text>` : ''}`;
+    g += `<text x="${(L + W - R) / 2}" y="${H - 6}" fill="#8a97b8" font-size="${13 * fz}" text-anchor="middle">Delay change against the backlog map</text>`;
+    g += `<text x="${X(x0) + 4}" y="${T - 14}" fill="#59d18c" font-size="${12.5 * fz}">\u2190 less delay</text><text x="${X(x1) - 4}" y="${T - 14}" fill="#8a97b8" font-size="${12.5 * fz}" text-anchor="end">more delay \u2192</text>`;
     F.schemes.forEach((s, i) => {
       const yc = T + rowH * (i + 0.5), hi = s.hl;
       if (hi) g += `<rect x="4" y="${yc - rowH / 2 + 3}" width="${W - 8}" height="${rowH - 6}" rx="8" fill="rgba(124,92,255,.10)"/>`;
-      g += `<text x="${L - 14}" y="${yc + 5}" fill="${hi ? '#fff' : '#c7d0e8'}" font-size="14.5" ${hi ? 'font-weight="700"' : ''} text-anchor="end">${esc(s.n)}</text>`;
+      g += `<text x="${L - 14}" y="${yc + 5}" fill="${hi ? '#fff' : '#c7d0e8'}" font-size="${14.5 * fz}" ${hi ? 'font-weight="700"' : ''} text-anchor="end">${esc(s.n)}</text>`;
       F.loads.forEach((ld, j) => {
         if (sel >= 0 && sel !== j) return;
         const d = s.v[j], m = d[0], c = d[1], y = sel >= 0 ? yc : yc + (j - 1) * 11, sig = m + c < 0 || m - c > 0;
         const a = shown ? 1 : 0, lo = X(m - c), hh = X(m + c);
-        g += `<g class="f4p" data-i="${i}" data-j="${j}" style="opacity:${a};transition:opacity .5s ${0.05 * (i * 3 + j)}s"><line x1="${lo}" x2="${hh}" y1="${y}" y2="${y}" stroke="${cols[j]}" stroke-width="${sel >= 0 ? 3 : 2}" stroke-linecap="round"/><circle cx="${X(m)}" cy="${y}" r="${sel >= 0 ? 7 : 5}" fill="${sig ? cols[j] : '#0b1222'}" stroke="${cols[j]}" stroke-width="2"/><rect x="${lo - 4}" y="${y - 6}" width="${hh - lo + 8}" height="12" fill="transparent"/>${sel >= 0 ? `<text x="${hh + 8}" y="${y + 4.5}" fill="#c7d0e8" font-size="12.5">${m.toFixed(1)} \u00b1 ${c.toFixed(1)}%</text>` : ''}</g>`;
+        g += `<g class="f4p" data-i="${i}" data-j="${j}" style="opacity:${a};transition:opacity .5s ${0.05 * (i * 3 + j)}s"><line x1="${lo}" x2="${hh}" y1="${y}" y2="${y}" stroke="${cols[j]}" stroke-width="${sel >= 0 ? 3 : 2}" stroke-linecap="round"/><circle cx="${X(m)}" cy="${y}" r="${sel >= 0 ? 7 : 5}" fill="${sig ? cols[j] : '#0b1222'}" stroke="${cols[j]}" stroke-width="2"/><rect x="${lo - 4}" y="${y - 6}" width="${hh - lo + 8}" height="12" fill="transparent"/>${sel >= 0 ? `<text x="${hh + 8}" y="${y + 4.5}" fill="#c7d0e8" font-size="${12.5 * fz}">${m.toFixed(1)} \u00b1 ${c.toFixed(1)}%</text>` : ''}</g>`;
       });
     });
-    g += `<g font-size="12.5">` + F.loads.map((ld, j) => `<circle cx="${L + j * 120}" cy="${T - 18 - 0}" r="0"/>`).join('') + `</g>`;
+    g += `<g font-size="${12.5 * fz}">` + F.loads.map((ld, j) => `<circle cx="${L + j * 120}" cy="${T - 18 - 0}" r="0"/>`).join('') + `</g>`;
     svg.innerHTML = g;
   };
   const lg = document.createElement('div'); lg.className = 'legend'; lg.style.margin = '0 0 8px';
-  lg.innerHTML = F.loads.map((ld, j) => `<span><i style="background:${cols[j]}"></i>${ld} Gb/s (${F.seeds[j]} seeds)</span>`).join('');
+  lg.innerHTML = F.loads.map((ld, j) => `<span><i style="background:${cols[j]}"></i>${ld} Gb/s (${F.seeds[j]} scenarios)</span>`).join('');
   svg.parentElement.parentElement.insertBefore(lg, svg.parentElement);
   draw();
   const io = new IntersectionObserver(es => { if (es[0].isIntersecting && !shown) { shown = true; draw(); io.disconnect(); } }, { threshold: 0.25 });
@@ -1118,12 +1160,12 @@ safe('fig4b', () => {
   $('f4bLeg').innerHTML = F.series.map(s => `<span><i style="background:${s.c}"></i>${esc(s.n)}</span>`).join('');
   let shown = RM;
   const draw = () => {
-    W = (svg.clientWidth || 900) < 600 ? 520 : 900; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    W = (svg.clientWidth || 900) < 600 ? 520 : 900; const fz = W < 600 ? 1.4 : 1; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     let g = '';
-    for (let v = -40; v <= 20; v += 20) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v === 0 ? '#9fb0d6' : '#1a2542'}" ${v === 0 ? 'stroke-dasharray="5 4"' : ''}/><text x="${L - 10}" y="${Y(v) + 4.5}" fill="#8a97b8" font-size="13" text-anchor="end">${v > 0 ? '+' : ''}${v}%</text>`;
-    [1, 2, 4, 8, 16, 32].forEach(d => g += `<text x="${X(d)}" y="${H - B + 22}" fill="#8a97b8" font-size="13" text-anchor="middle">${d}</text>`);
-    g += `<text x="${(L + W - R) / 2}" y="${H - 8}" fill="#8a97b8" font-size="13" text-anchor="middle">Map latency D [slots]</text>`;
-    g += `<line x1="${X(8)}" x2="${X(8)}" y1="${T}" y2="${H - B}" stroke="#3d5287" stroke-dasharray="3 4"/><text x="${X(8) + 6}" y="${T + 14}" fill="#8a97b8" font-size="12.5">D = 8${W > 600 ? ', as in Fig. 4a' : ''}</text>`;
+    for (let v = -40; v <= 20; v += 20) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v === 0 ? '#9fb0d6' : '#1a2542'}" ${v === 0 ? 'stroke-dasharray="5 4"' : ''}/><text x="${L - 10}" y="${Y(v) + 4.5}" fill="#8a97b8" font-size="${13 * fz}" text-anchor="end">${v > 0 ? '+' : ''}${v}%</text>`;
+    [1, 2, 4, 8, 16, 32].forEach(d => g += `<text x="${X(d)}" y="${H - B + 22}" fill="#8a97b8" font-size="${13 * fz}" text-anchor="middle">${d}</text>`);
+    g += `<text x="${(L + W - R) / 2}" y="${H - 8}" fill="#8a97b8" font-size="${13 * fz}" text-anchor="middle">Map latency D [slots]</text>`;
+    g += `<line x1="${X(8)}" x2="${X(8)}" y1="${T}" y2="${H - B}" stroke="#3d5287" stroke-dasharray="3 4"/><text x="${X(8) + 6}" y="${T + 14}" fill="#8a97b8" font-size="${12.5 * fz}">D = 8${W > 600 ? ', as above' : ''}</text>`;
     const r6 = F.series[0];
     if (shown) {
       const up = r6.v.map(p => `${X(p[0])},${Y(p[1] + p[2])}`), dn = r6.v.slice().reverse().map(p => `${X(p[0])},${Y(p[1] - p[2])}`);
@@ -1159,7 +1201,7 @@ safe('fresh', () => {
   const bar = (lo, hi, col, o) => lo == null ? `<div class="mut" style="font-size:13px;height:14px">results pending</div>` : `<div style="position:relative;height:14px;margin:4px 0"><div style="position:absolute;left:0;right:0;top:6px;height:2px;background:#1a2542"></div><div style="position:absolute;left:${lo / mx * 100}%;width:${Math.max(0.8, (hi - lo) / mx * 100)}%;top:2px;height:10px;border-radius:5px;background:${col}"></div><div style="position:absolute;left:${o / mx * 100}%;top:-1px;width:2px;height:16px;background:#fff"></div></div>`;
   const pend = `<div class="mut" style="font-size:13px;margin:6px 0">Results pending</div>`;
   $('fresh').innerHTML = rows.map(r => `<div style="margin:16px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14.5px"><span><span class="tag">Round ${esc(r[0])}</span>${esc(r[1])}</span><span class="mono mut" style="font-size:13px">${r[2] == null ? '' : r[2] + '\u2013' + r[3] + ' / ' + r[4] + '\u2013' + r[5]}</span></div>${r[2] == null ? pend : bar(r[2], r[3], 'var(--acc)', orig[r[0]][0]) + bar(r[4], r[5], '#5f74ad', orig[r[0]][1])}</div>`).join('') +
-    `<div class="small" style="display:flex;justify-content:space-between"><span>0</span><span>${mx} Mb</span></div><p class="note">White tick: the original program of that round (A in round 0, L in round 5).</p>`;
+    `<div class="small" style="display:flex;justify-content:space-between"><span>0</span><span>${mx} Mb</span></div><p class="note">White tick: the program of the original design run in that round.</p>`;
 });
 safe('progress', () => { const pr = $('prog'); const up = () => { const h = document.documentElement; pr.style.width = (100 * h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) + '%'; }; addEventListener('scroll', up, { passive: true }); up(); });
 safe('countup', () => { if (RM) return; const bs = [...document.querySelectorAll('#kpis b')]; bs.forEach(b => { const t = b.textContent, m = t.match(/[\d.]+/); if (!m) return; const v = +m[0]; if (!v) return; const dec = (m[0].split('.')[1] || '').length, t0 = performance.now() + 300; const f = n => { const e = Math.max(0, Math.min(1, (n - t0) / 1100)), q = 1 - (1 - e) ** 3; b.textContent = t.replace(m[0], (v * q).toFixed(dec)); if (e < 1) requestAnimationFrame(f); else b.textContent = t; }; requestAnimationFrame(f); }); });

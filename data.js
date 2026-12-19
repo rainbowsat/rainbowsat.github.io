@@ -9,13 +9,13 @@ window.PAPER = {
 
   // headline figures
   headline: [
-    { v: "1.7\u00d7", l: "the beam-hopping uplink throughput, LLM-designed rules at 2.4 Gb/s load, K = 120, no runtime limit" },
+    { v: "1.7\u00d7", l: "the beam-hopping uplink throughput, LLM-designed rules at 2.4 Gb/s load, K = 120 users, a map in every slot" },
     { v: "4", l: "parameters describe every full-gain beam of a joint phase\u2013time array" },
     { v: "\u2264 9.4 ns", l: "true-time-delay range that any line between users of the service area needs" },
     { v: "0", l: "LLM calls on board. The rules are frozen Python code" }
   ],
 
-  // simulation setup (Sec. IV)
+  // simulation setup
   setup: [
     ["Altitude", "550 km"], ["Carrier", "14 GHz"], ["Bandwidth", "1.4 GHz"],
     ["Subcarrier groups", "M = 256"], ["Array", "16 \u00d7 16 JPTA"], ["User power", "23 dBm"],
@@ -25,13 +25,13 @@ window.PAPER = {
   // Table I, backlog in Mb at 1.4 Gb/s (lower is better). [round, idea, train, test, kind]
   // kind: llm | ref | conv | fresh
   loop: [
-    ["0", "Lines joining backlog-cluster pairs (A)", 154, 301, "llm"],
-    ["4", "Lines R1\u2013R4 + 48-user map (I, frozen)", 47, 153, "llm"],
-    ["ref.", "JPTA-MW, 96 users (tuned later)", 51, 150, "ref"],
-    ["5", "Predicted demand, map every 8 slots (L)", 103, 477, "llm"],
-    ["ref.", "JPTA-MW\u2088, backlog weight", 104, 492, "ref"],
-    ["conv.", "MW-LA\u22c6, horizon tuned over 21 settings", 91, 475, "conv"],
-    ["conv.", "MW-LA\u22c6 + per-user cap of LLM-RT-F", 77, 358, "conv"]
+    ["0", "LLM, round 0: lines joining backlog clusters", 154, 301, "llm"],
+    ["4", "LLM rules, round 4: lines + 48-user map (frozen)", 47, 153, "llm"],
+    ["ref.", "Tuned optimizer, 96-user map (tuned later)", 51, 150, "ref"],
+    ["5", "LLM prediction, round 5: map every 8 slots", 103, 477, "llm"],
+    ["ref.", "Backlog map, every 8 slots", 104, 492, "ref"],
+    ["conv.", "Tuned look-ahead, horizon chosen from 21 settings", 91, 475, "conv"],
+    ["conv.", "Tuned look-ahead + the per-user cap", 77, 358, "conv"]
   ],
   // Earlier rounds of the design loop (v1 Table I), for the round stepper
   rounds: [
@@ -55,26 +55,26 @@ window.PAPER = {
   fig4: {
     loads: ["1.0", "1.2", "1.4"], seeds: [10, 10, 7], range: [-50, 10],
     schemes: [
-      { n: "MW-FQ", v: [[-7.1, 11.6], [-11.3, 11.2], [-5.4, 9.3]] },
-      { n: "LLM-RT-E", v: [[-10.2, 12.9], [-11.3, 12.8], [-2.6, 11.7]] },
-      { n: "LLM-RT-P", hl: true, v: [[-12.6, 12.2], [-17.4, 11.5], [-10.1, 11.2]] },
-      { n: "LLM-RT-F", v: [[-14.2, 12.9], [-15.4, 12.6], [-6.7, 15.4]] },
-      { n: "MW-LA\u22c6", v: [[-25.5, 10.0], [-22.3, 11.5], [-16.2, 10.9]] },
-      { n: "MW-LA\u22c6 + cap", v: [[-22.3, 14.8], [-29.7, 13.6], [-25.8, 8.7]] }
+      { n: "Forecast map", v: [[-7.1, 11.6], [-11.3, 11.2], [-5.4, 9.3]] },
+      { n: "LLM prediction + trigger", v: [[-10.2, 12.9], [-11.3, 12.8], [-2.6, 11.7]] },
+      { n: "LLM prediction", hl: true, v: [[-12.6, 12.2], [-17.4, 11.5], [-10.1, 11.2]] },
+      { n: "Fresh-LLM capped map", v: [[-14.2, 12.9], [-15.4, 12.6], [-6.7, 15.4]] },
+      { n: "Tuned look-ahead", v: [[-25.5, 10.0], [-22.3, 11.5], [-16.2, 10.9]] },
+      { n: "Tuned look-ahead + cap", v: [[-22.3, 14.8], [-29.7, 13.6], [-25.8, 8.7]] }
     ]
   },
   // Fig. 4b: delay change vs. JPTA-MW_D [%] over the map latency D, 1.2 Gb/s. [D, mean, 95% half-width]
   fig4b: {
     series: [
-      { n: "R6 (LLM), h = D", c: "#ff6a3d", w: 3.2, v: [[1, 11.24, 5.76], [2, 12.43, 7.66], [4, 6.26, 10.25], [8, -17.42, 11.49], [16, -28.42, 12.85], [32, -30.12, 12.98]] },
-      { n: "MW-LA\u22c6, h = 4", c: "#5cc8ff", w: 2, v: [[1, 31.08], [2, 24.73], [4, 6.26], [8, -22.28], [16, -31.03], [32, -27.1]] },
-      { n: "h = D/2", c: "#3be3a0", w: 2, d: "6 4", v: [[1, 5.86], [2, 5.27], [4, -1.87], [8, -22.28], [16, -33.23], [32, -37.9]] },
-      { n: "MW-FQ", c: "#c58cff", w: 1.8, d: "2 4", v: [[1, 4.38], [2, 7.63], [4, 7.78], [8, -11.34], [16, -23.86], [32, -23.57]] }
+      { n: "LLM prediction, h = D", c: "#ff6a3d", w: 3.2, v: [[1, 11.24, 5.76], [2, 12.43, 7.66], [4, 6.26, 10.25], [8, -17.42, 11.49], [16, -28.42, 12.85], [32, -30.12, 12.98]] },
+      { n: "Tuned look-ahead, h = 4", c: "#5cc8ff", w: 2, v: [[1, 31.08], [2, 24.73], [4, 6.26], [8, -22.28], [16, -31.03], [32, -27.1]] },
+      { n: "Look-ahead, h = D/2", c: "#3be3a0", w: 2, d: "6 4", v: [[1, 5.86], [2, 5.27], [4, -1.87], [8, -22.28], [16, -33.23], [32, -37.9]] },
+      { n: "Forecast map", c: "#c58cff", w: 1.8, d: "2 4", v: [[1, 4.38], [2, 7.63], [4, 7.78], [8, -11.34], [16, -23.86], [32, -23.57]] }
     ]
   },
   hardware: [
     { v: "\u2264 3%", l: "loss of lines and range-limited maps with a 16-ns TTD range, 50-ps steps, 4-bit phases and 1-dB loss" },
-    { v: "\u221278%", l: "throughput of the static line at a 4-ns TTD range, because it wraps around the torus. Adaptive lines and maps keep theirs down to the 9.4-ns bound (Fig. 3d)" },
+    { v: "\u221278%", l: "throughput of the static line at a 4-ns TTD range, because it wraps around the edges of the direction map. Adaptive lines and maps keep theirs down to the 9.4-ns bound" },
     { v: "\u2264 2.4%", l: "loss from a residual Doppler offset with a standard deviation of 5% of the subcarrier spacing" }
   ],
   bibtex:
