@@ -5,7 +5,6 @@ window.PAPER = {
   title: "Offline LLM-Designed Rainbow Beamforming for Wideband LEO Satellite Uplinks",
   author: "Jalal Jalali",
   affiliation: "JuliaSpace LLC, Chicago, IL, USA",
-  orcid: "0000-0002-3609-6775",
   status: "Submitted to IEEE Wireless Communications Letters, 2026",
 
   // headline figures

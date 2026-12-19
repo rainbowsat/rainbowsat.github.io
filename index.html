@@ -171,7 +171,7 @@ footer .wrap{display:grid;gap:10px}
   <div class="txt">
     <div class="byline"><span class="pill" id="status">Submitted to IEEE Wireless Communications Letters</span></div>
     <h1>Offline LLM-designed <span class="rb">rainbow</span> beamforming for wideband LEO satellite uplinks</h1>
-    <div class="byline"><span id="author">Jalal Jalali</span><span class="mut" id="affil">JuliaSpace LLC, Chicago, IL, USA</span><a id="orcid" href="https://orcid.org/0000-0002-3609-6775">ORCID</a></div>
+    <div class="byline"><span id="author">Jalal Jalali</span><span class="mut" id="affil">JuliaSpace LLC, Chicago, IL, USA</span></div>
     <p class="lead">One radio-frequency chain on a low-Earth-orbit satellite can listen to many terminals at once if its subcarriers fan out like a rainbow. The fan must follow the traffic, and a large language model writes the rules that steer it, offline on the ground, before they are frozen and uploaded.</p>
     <div class="kpis" id="kpis"></div>
   </div>
@@ -444,7 +444,6 @@ safe('text', () => {
   if (P.status) $('status').textContent = P.status;
   if (P.author) { $('author').textContent = P.author; $('fAuthor').textContent = P.author; }
   if (P.affiliation) $('affil').textContent = P.affiliation;
-  if (P.orcid) $('orcid').href = 'https://orcid.org/' + P.orcid;
   $('kpis').innerHTML = (P.headline || []).map(k => `<div><b>${esc(k.v)}</b><span>${esc(k.l)}</span></div>`).join('');
   $('draftNote').textContent = P.draftNote || '';
   if (!P.draftNote) $('draftNote').style.display = 'none';
