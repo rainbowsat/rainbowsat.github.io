@@ -77,4 +77,6 @@ window.PAPER = {
     { v: "\u221278%", l: "throughput of the static line at a 4-ns TTD range, because it wraps around the edges of the direction map. Adaptive lines and maps keep theirs down to the 9.4-ns bound" },
     { v: "\u2264 2.4%", l: "loss from a residual Doppler offset with a standard deviation of 5% of the subcarrier spacing" }
   ],
+  bibtex:
+"@article{jalali2026rainbow,\n  author  = {Jalal Jalali},\n  title   = {Offline {LLM}-Designed Rainbow Beamforming for Wideband {LEO} Satellite Uplinks},\n  journal = {IEEE Wireless Communications Letters},\n  note    = {under review},\n  year    = {2026}\n}"
 };
