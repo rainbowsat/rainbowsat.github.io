@@ -203,6 +203,14 @@ details.glw summary{cursor:pointer;font-weight:600;color:var(--ink)}
 .pnote2{color:#aeb9d6;font-size:14.5px;margin:16px 0 0}
 .pabs{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}.pabs summary{cursor:pointer;color:var(--acc2);font-weight:600;list-style:none}.pabs summary::-webkit-details-marker{display:none}.pabs summary::after{content:' \25BE'}.pabs[open] summary::after{content:' \25B4'}.pabs p{color:#c7d0e8;font-size:15px}
 pre.code{background:#070b16;border-color:#1b2440;color:#c9d4f0}pre.code .k{color:#ff9e7a}pre.code .f{color:#5cc8ff}pre.code .v{color:#9fe8b8}pre.code .p{color:#7d89aa}
+.pcards>div:last-child{display:grid;gap:20px}
+.codeform{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.codeform input{flex:1 1 140px;min-width:0;padding:11px 16px;border-radius:999px;border:1px solid var(--line);background:#070b16;color:var(--ink);font:15px Inter,sans-serif}
+.codeform input:focus{outline:2px solid var(--acc2);outline-offset:1px}
+.codeform button{padding:11px 22px;border-radius:999px;border:0;background:var(--acc2);color:#04101e;font-weight:700;cursor:pointer}
+.codeform button:disabled{opacity:.6;cursor:progress}
+.codemsg{min-height:1.3em;margin-top:8px;font-size:14px}.codemsg.err{color:#ff8a7a}.codemsg.ok{color:var(--ok)}
+pre.code .c{color:#ffd28a}
 </style>
 </head>
 <body>
@@ -495,7 +503,7 @@ pre.code{background:#070b16;border-color:#1b2440;color:#c9d4f0}pre.code .k{color
 </div></section>
 
 <section class="band alt" id="paper"><div class="wrap">
-  <h2>The manuscript, and how to cite this page</h2>
+  <h2>The paper, the code and the citation</h2>
   <div class="pcards">
     <div class="pcard">
       <div class="pmeta">Manuscript, December 2026</div>
@@ -506,11 +514,31 @@ pre.code{background:#070b16;border-color:#1b2440;color:#c9d4f0}pre.code .k{color
       <p class="pnote2">The main manuscript is not available yet because it is in revision with IEEE Wireless Communications Letters. It will be posted here once it is ready. Until then, you can explore the method, the demos and the results on this page, and cite the page as below.</p>
       <details class="pabs"><summary>Abstract</summary><p>Rainbow beamforming turns beam squint into frequency&ndash;spatial diversity, which lets one radio-frequency chain of a low-Earth-orbit (LEO) satellite receive many power-limited uplink users at once. We prove that a joint phase&ndash;time array attains full gain on all subcarriers only along four-parameter &ldquo;rainbow lines&rdquo; and state when they are visible and how much true-time delay they need. Offline, a large language model (LLM) writes interpretable rules that adapt the beam to the queues and run on board without inference. They nearly match a tuned optimizer and, under map latency, lower the delay of a backlog-weighted map at equal computation, although a tuned look-ahead heuristic lowers it further. Fresh instances of the same LLM and of two smaller ones largely reproduce these rules from the design briefs alone, and one found a per-user subcarrier cap that raises the throughput when one terminal dominates the load.</p></details>
     </div>
+    <div>
+    <div class="pcard">
+      <h3 style="margin:0 0 6px">Get the code</h3>
+      <p class="pnote2" style="margin-top:0">The simulator in Python: the payload and channel model, every scheme compared on this page, the frozen rules written by the LLM, and the scripts behind every result. The download is password protected for now.</p>
+      <form id="codeForm" class="codeform" autocomplete="off">
+        <input id="codePw" type="password" inputmode="numeric" placeholder="Password" aria-label="Password for the code download" required>
+        <button type="submit" id="codeBtn">Download the code (.zip)</button>
+      </form>
+      <div id="codeMsg" class="codemsg" role="status"></div>
+      <div class="copyrow" style="margin-top:18px"><span class="small">Run the simulations</span><button id="copyRun">Copy</button></div>
+<pre id="runCode" class="code" style="white-space:pre;overflow-x:auto;word-break:normal"><span class="c">pip install -r requirements.txt</span>
+<span class="c">cd sim</span>
+<span class="c">python run_experiments.py</span> <span class="v">--quick</span> <span class="p"># smoke test</span>
+<span class="c">python run_experiments.py</span>         <span class="p"># main results, ~1 h</span>
+<span class="c">python rev2_experiments.py</span> <span class="v">--only RT</span>  <span class="p"># late maps</span>
+<span class="c">python rev2_experiments.py</span> <span class="v">--only LAT</span> <span class="p"># latency sweep</span>
+<span class="c">python rev2_experiments.py</span> <span class="v">--only HW</span>  <span class="p"># hardware</span></pre>
+      <p class="pnote2">The README in the archive lists every script and where it writes its results.</p>
+    </div>
     <div class="pcard">
       <h3 style="margin:0 0 6px">Cite this page</h3>
       <p class="pnote2" style="margin-top:0">Use this entry to cite the interactive website until the paper is published.</p>
       <div class="copyrow"><span class="small">BibTeX</span><button id="copyBib">Copy</button></div>
       <pre id="bib" class="code"></pre>
+    </div>
     </div>
   </div>
 </div></section>
@@ -1117,6 +1145,30 @@ safe('brief', () => {
       if (n < Q.length) setTimeout(tick, 22); else { bq.innerHTML = esc(Q) + '<span class="cur">_</span>'; lis.forEach((l, k) => setTimeout(() => l.classList.add('on'), 220 * k)); setTimeout(() => { setStep(0); cycle(); }, 220 * lis.length); } };
     tick(); }, { threshold: 0.35 });
   io.observe($('briefBox'));
+});
+
+
+// ---------- code download ----------
+safe('code', () => {
+  const f = $('codeForm'), pw = $('codePw'), btn = $('codeBtn'), msg = $('codeMsg');
+  const say = (t, c) => { msg.textContent = t; msg.className = 'codemsg ' + (c || ''); };
+  f.addEventListener('submit', async ev => {
+    ev.preventDefault(); if (!pw.value) return;
+    if (!window.crypto || !crypto.subtle) { say('This browser cannot decrypt the archive. Try a current browser over https.', 'err'); return; }
+    btn.disabled = true; say('Checking the password\u2026');
+    try {
+      const r = await fetch('assets/rainbow-sim.zip.enc', { cache: 'no-store' }); if (!r.ok) throw new Error('fetch');
+      const b = new Uint8Array(await r.arrayBuffer()); const salt = b.slice(4, 20), iv = b.slice(20, 32), ct = b.slice(32);
+      const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw.value), 'PBKDF2', false, ['deriveKey']);
+      const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 600000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      let pt; try { pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct); } catch (e) { say('Wrong password.', 'err'); return; }
+      const url = URL.createObjectURL(new Blob([pt], { type: 'application/zip' })); const a = document.createElement('a');
+      a.href = url; a.download = 'rainbow-sim.zip'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+      say('Download started.', 'ok'); pw.value = '';
+    } catch (e) { say('The archive could not be loaded. Please try again.', 'err'); }
+    finally { btn.disabled = false; }
+  });
+  $('copyRun').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('runCode').textContent); $('copyRun').textContent = 'Copied'; } catch (e) { $('copyRun').textContent = 'Select and copy'; } setTimeout(() => $('copyRun').textContent = 'Copy', 1800); });
 });
 
 // ---------- Fig. 4 forest plot ----------
