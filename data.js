@@ -78,5 +78,5 @@ window.PAPER = {
     { v: "\u2264 2.4%", l: "loss from a residual Doppler offset with a standard deviation of 5% of the subcarrier spacing" }
   ],
   bibtex:
-"@article{jalali2026rainbow,\n  author  = {Jalal Jalali},\n  title   = {Offline {LLM}-Designed Rainbow Beamforming for Wideband {LEO} Satellite Uplinks},\n  journal = {IEEE Wireless Communications Letters},\n  note    = {under review},\n  year    = {2026}\n}"
+"@misc{jalali2026rainbowsat,\n  author       = {Jalal Jalali},\n  title        = {Offline {LLM}-Designed Rainbow Beamforming for Wideband {LEO} Satellite Uplinks},\n  howpublished = {\\url{https://rainbowsat.github.io}},\n  note         = {Interactive website. Paper in revision with IEEE Wireless Communications Letters},\n  year         = {2026}\n}"
 };
