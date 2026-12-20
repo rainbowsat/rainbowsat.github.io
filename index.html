@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rainbow beamforming for LEO uplinks</title>
-<meta name="claude:search" content="An interactive research website for a letter on rainbow beamforming for wideband low-Earth-orbit satellite uplinks, with rules designed offline by a large language model. Visitors drag beam parameters to see beam squint and rainbow lines, compare beam hopping with a rainbow map, watch the offline design loop, and explore throughput results. It is a dark, space-themed scientific explainer with animated canvases and charts, like a project page for a paper.">
+<meta name="claude:search" content="An interactive research website for a paper on rainbow beamforming for wideband low-Earth-orbit satellite uplinks, with rules designed offline by a large language model. Visitors drag beam parameters to see beam squint and rainbow lines, compare beam hopping with a rainbow map, watch the offline design loop, and explore throughput results. It is a dark, space-themed scientific explainer with animated canvases and charts, like a project page for a paper.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -188,6 +188,7 @@ footer .wrap>.rbbar{flex-basis:100%;max-width:80px}footer .wrap>:nth-child(2){fl
 .gl b{color:var(--ink);font-weight:600}
 details.glw{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:10px 16px;background:#0a1124}
 details.glw summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.btnlink{display:inline-block;padding:10px 18px;border-radius:12px;background:var(--acc);color:#fff;text-decoration:none;font-weight:600}.btnlink:hover{filter:brightness(1.1)}
 </style>
 </head>
 <body>
@@ -202,7 +203,7 @@ details.glw summary{cursor:pointer;font-weight:600;color:var(--ink)}
 <header id="hero">
   <canvas id="heroCv" aria-label="Animation of a satellite with subcarriers that fan out as a rainbow over ground terminals in hotspots, each lit terminal sending data upward"></canvas>
   <div class="txt">
-    <div class="byline"><span class="pill" id="status">Submitted to IEEE Wireless Communications Letters</span></div>
+    <div class="byline"><span class="pill" id="status">IEEE Wireless Communications Letters, 2026: in revision after one round of review</span></div>
     <h1>Offline LLM-designed <span class="rb">rainbow</span> beamforming for wideband LEO satellite uplinks</h1>
     <div class="byline"><span id="author">Jalal Jalali</span><span class="mut" id="affil">JuliaSpace LLC, Chicago, IL, USA</span></div>
     <p class="lead">One radio-frequency chain on a low-Earth-orbit satellite can listen to many terminals at once if its subcarriers fan out like a rainbow. The fan must follow the traffic, and a large language model writes the rules that steer it, offline on the ground, before they are frozen and uploaded.</p>
@@ -479,25 +480,11 @@ details.glw summary{cursor:pointer;font-weight:600;color:var(--ink)}
   </div>
 </div></section>
 
-<section class="band alt" id="paper"><div class="wrap two" style="align-items:start">
-  <div>
-    <h2>The paper</h2>
-    <p class="draft" id="draftNote"></p>
-    <h3 style="margin-top:18px">Abstract</h3>
-    <p style="color:#c7d0e8">Rainbow beamforming turns beam squint into frequency&ndash;spatial diversity, which lets one radio-frequency chain of a low-Earth-orbit (LEO) satellite receive many power-limited uplink users at once. We prove that a joint phase&ndash;time array attains full gain on all subcarriers only along four-parameter &ldquo;rainbow lines&rdquo; and state when they are visible and how much true-time delay they need. Offline, a large language model (LLM) writes interpretable rules that adapt the beam to the queues and run on board without inference. They nearly match a tuned optimizer and, under map latency, lower the delay of a backlog-weighted map at equal computation, although a tuned look-ahead heuristic lowers it further. Fresh instances of the same LLM and of two smaller ones largely reproduce these rules from the design briefs alone, and one found a per-user subcarrier cap that raises the throughput when one terminal dominates the load.</p>
-  </div>
-  <div>
-    <h3>Cite</h3>
-    <div class="copyrow"><span class="small">BibTeX</span><button id="copyBib">Copy</button></div>
-    <pre id="bib"></pre>
-    <h3 style="margin-top:26px">Contributions</h3>
-    <ol style="color:#c7d0e8;padding-left:20px;margin:0">
-      <li>A proof that a phase&ndash;time array with one radio chain reaches full gain on all subcarriers only along a rainbow line set by four numbers, with the delay range such a line needs.</li>
-      <li>Queue-aware rainbow control under map latency, designed by an LLM in a verify-and-freeze loop and compared with tuned heuristics at equal computation.</li>
-      <li>Evidence that adapting the mapping, not the rainbow alone, creates the uplink gain, because a map pools the power of many terminals.</li>
-      <li>Evidence that fresh instances of the same and of two smaller LLMs largely reproduce the designs from the briefs alone.</li>
-    </ol>
-  </div>
+<section class="band alt" id="paper"><div class="wrap" style="max-width:760px;text-align:center">
+  <span class="kick">The paper</span>
+  <h2>The paper is not available yet</h2>
+  <p class="lead" style="margin:0 auto">The paper will be posted here once it is ready. Until then, you can explore the method, the demos and the results on this page.</p>
+  <div class="seg" style="justify-content:center;margin-top:22px"><a class="btnlink" href="#message">Back to the key message</a></div>
 </div></section>
 
 <footer><div class="wrap">
@@ -534,12 +521,8 @@ safe('text', () => {
   if (P.author) { $('author').textContent = P.author; $('fAuthor').textContent = P.author; }
   if (P.affiliation) $('affil').textContent = P.affiliation;
   $('kpis').innerHTML = (P.headline || []).map(k => `<div><b>${esc(k.v)}</b><span>${esc(k.l)}</span></div>`).join('');
-  $('draftNote').textContent = P.draftNote || '';
-  if (!P.draftNote) $('draftNote').style.display = 'none';
-  $('bib').textContent = P.bibtex || '';
   $('hw').innerHTML = (P.hardware || []).map(k => `<div><b>${esc(k.v)}</b><span>${esc(k.l)}</span></div>`).join('');
   $('setup').innerHTML = (P.setup || []).map(([a, b]) => `<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('');
-  $('copyBib').addEventListener('click', async () => { try { await navigator.clipboard.writeText(P.bibtex); $('copyBib').textContent = 'Copied'; } catch (e) { $('copyBib').textContent = 'Select and copy'; } setTimeout(() => $('copyBib').textContent = 'Copy', 1800); });
   // nav highlight
   const links = [...document.querySelectorAll('#navlinks a')];
   const so = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-45% 0px -50% 0px' });
